@@ -2,7 +2,8 @@
 
 <h1>Portfolios</h1>
 
-<%= form_with(model: @portfolio, url: portfolios_path, method: :patch, local: true) do |form| %>
+
+<%= form_with(model: @portfolio, local: true) do |form| %>
   <div>
     <%= form.label :income %>
     <%= form.number_field :income, id: "incomeInput" %>
@@ -28,10 +29,10 @@
     <%= form.number_field :inflation, id: "inflationInput" %>
   </div>
 
-  <%= form.submit "Update Chart" %>
+  <%= form.submit @portfolio.persisted? ? 'Update' : 'Create' %>
 <% end %>
 
 <div class="chart-container" style="position: relative; height:40vh; width:80vw">
-    <canvas id="financeChart"></canvas>
+<div id="metrics" data-metrics="<%= @metrics.to_json %>"></div>
 </div>
 </div>

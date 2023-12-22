@@ -1,4 +1,4 @@
-<%= form_with(model: portfolio) do |form| %>
+<%= form_with(model: @portfolio, url: portfolios_path, method: :patch, local: true) do |form| %>
   <% if portfolio.errors.any? %>
     <div style="color: red">
       <h2><%= pluralize(portfolio.errors.count, "error") %> prohibited this portfolio from being saved:</h2>
