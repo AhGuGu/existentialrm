@@ -1,0 +1,47 @@
+<%= form_with(model: portfolio) do |form| %>
+  <% if portfolio.errors.any? %>
+    <div style="color: red">
+      <h2><%= pluralize(portfolio.errors.count, "error") %> prohibited this portfolio from being saved:</h2>
+
+      <ul>
+        <% portfolio.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :savings, style: "display: block" %>
+    <%= form.text_field :savings %>
+  </div>
+
+  <div>
+    <%= form.label :income, style: "display: block" %>
+    <%= form.text_field :income %>
+  </div>
+
+  <div>
+    <%= form.label :expenses, style: "display: block" %>
+    <%= form.text_field :expenses %>
+  </div>
+
+  <div>
+    <%= form.label :number_of_years, style: "display: block" %>
+    <%= form.text_field :number_of_years %>
+  </div>
+
+  <div>
+    <%= form.label :inflation, style: "display: block" %>
+    <%= form.text_field :inflation %>
+  </div>
+
+  <div>
+    <%= form.label :user_id, style: "display: block" %>
+    <%= form.text_field :user_id %>
+  </div>
+
+  <div>
+    <%= form.submit %>
+  </div>
+<% end %>

@@ -1,0 +1,37 @@
+<p style="color: green"><%= notice %></p>
+
+<h1>Portfolios</h1>
+
+<%= form_with(model: @portfolio, url: portfolios_path, method: :patch, local: true) do |form| %>
+  <div>
+    <%= form.label :income %>
+    <%= form.number_field :income, id: "incomeInput" %>
+  </div>
+
+  <div>
+    <%= form.label :expenses %>
+    <%= form.number_field :expenses, id: "expensesInput" %>
+  </div>
+
+  <div>
+    <%= form.label :savings %>
+    <%= form.number_field :savings, id: "savingsInput" %>
+  </div>
+
+  <div>
+    <%= form.label :number_of_years, 'Number of Years' %>
+    <%= form.number_field :number_of_years, id: "yearsInput" %>
+  </div>
+
+  <div>
+    <%= form.label :inflation %>
+    <%= form.number_field :inflation, id: "inflationInput" %>
+  </div>
+
+  <%= form.submit "Update Chart" %>
+<% end %>
+
+<div class="chart-container" style="position: relative; height:40vh; width:80vw">
+    <canvas id="financeChart"></canvas>
+</div>
+</div>

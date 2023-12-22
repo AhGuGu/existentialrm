@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  savings: MyString
+  income: MyString
+  expenses: MyString
+  number_of_years: MyString
+  inflation: MyString
+  user: one
+
+two:
+  savings: MyString
+  income: MyString
+  expenses: MyString
+  number_of_years: MyString
+  inflation: MyString
+  user: two
