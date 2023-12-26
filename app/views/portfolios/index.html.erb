@@ -1,38 +1,55 @@
-<p style="color: green"><%= notice %></p>
+<!-- app/views/portfolios/index.html.erb -->
 
-<h1>Portfolios</h1>
+<div class="container" data-controller="finance">
+  <header>
+    <h1>Financial Planning Tool</h1>
+  </header>
 
+  <main>
+    <div class="input-section">
+      <h2>Income and Expense</h2>
+      <%= form_with(model: @portfolio, local: true, data: { action: "input->finance#updateChart" }) do |form| %>
 
-<%= form_with(model: @portfolio, local: true) do |form| %>
-  <div>
-    <%= form.label :income %>
-    <%= form.number_field :income, id: "incomeInput" %>
-  </div>
+        <div>
+          <%= form.label :savings, 'Savings:' %>
+          <%= form.range_field :savings, in: 0..500000, data: { finance_target: "savings" } %>
+          <%= form.number_field :savings, in: 0..500000, data: { finance_target: "savings" } %>
+        </div>
 
-  <div>
-    <%= form.label :expenses %>
-    <%= form.number_field :expenses, id: "expensesInput" %>
-  </div>
+        <div>
+          <%= form.label :income, 'Income:' %>
+          <%= form.range_field :income, in: 0..500000, data: { finance_target: "income" } %>
+          <%= form.number_field :income, in: 0..500000, data: { finance_target: "income" } %>
+        </div>
 
-  <div>
-    <%= form.label :savings %>
-    <%= form.number_field :savings, id: "savingsInput" %>
-  </div>
+        <div>
+          <%= form.label :expenses, 'Expenses:' %>
+          <%= form.range_field :expenses, in: 0..500000, data: { finance_target: "expenses" } %>
+          <%= form.number_field :expenses, in: 0..500000, data: { finance_target: "expenses" } %>
+        </div>
 
-  <div>
-    <%= form.label :number_of_years, 'Number of Years' %>
-    <%= form.number_field :number_of_years, id: "yearsInput" %>
-  </div>
+        <div>
+          <%= form.label :number_of_years, 'Number of Years:' %>
+          <%= form.range_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "years" } %>
+          <%= form.number_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "years" } %>
+        </div>
 
-  <div>
-    <%= form.label :inflation %>
-    <%= form.number_field :inflation, id: "inflationInput" %>
-  </div>
+        <div>
+          <%= form.label :inflation, 'Inflation (%):' %>
+          <%= form.range_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflation" } %>
+          <%= form.number_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflation" } %>
+        </div>
 
-  <%= form.submit @portfolio.persisted? ? 'Update' : 'Create' %>
-<% end %>
+        <%= form.submit "Update Chart" %>
+      <% end %>
+    </div>
 
-<div class="chart-container" style="position: relative; height:40vh; width:80vw">
-<div id="metrics" data-metrics="<%= @metrics.to_json %>"></div>
-</div>
+    <div class="chart-section">
+      <canvas data-finance-target="chart"></canvas>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; <%= Time.current.year %> Financial Tool Corporation</p>
+  </footer>
 </div>

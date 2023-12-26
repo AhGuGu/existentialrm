@@ -1,29 +1,58 @@
 class PortfoliosController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_or_initialize_portfolio, only: [:index, :create, :update]
+  before_action :set_portfolio, only: [:show, :edit, :update]
 
   def index
-    # The @portfolio instance variable is set in the set_or_initialize_portfolio method
+    @portfolio = current_user.portfolio
+  end
+  # GET /portfolio
+  # This action shows the user's portfolio
+  def show
+    # 'set_portfolio' before_action will handle @portfolio setup
   end
 
+  # GET /portfolio/new
+  # This action is for the new portfolio form
+  def new
+    @portfolio = current_user.build_portfolio
+  end
+
+  # POST /portfolio
+  # This action handles the creation of a new portfolio
   def create
-    if @portfolio.update(portfolio_params)
-      redirect_to portfolios_path, notice: 'Portfolio was successfully updated.'
+    @portfolio = current_user.build_portfolio(portfolio_params)
+
+    if @portfolio.save
+      redirect_to portfolio_path, notice: 'Portfolio was successfully created.'
     else
-      render :index
+      render :new
     end
   end
 
+  # GET /portfolio/edit
+  # This action is for the edit portfolio form
+  def edit
+    # 'set_portfolio' before_action will handle @portfolio setup
+  end
+
+  # PATCH/PUT /portfolio
+  # This action handles the update of the portfolio
   def update
-    create
+    if @portfolio.update(portfolio_params)
+      redirect_to portfolio_path, notice: 'Portfolio was successfully updated.'
+    else
+      render :edit
+    end
   end
 
   private
 
-  def set_or_initialize_portfolio
+  # Use this method to set the portfolio instance variable
+  def set_portfolio
     @portfolio = current_user.portfolio || current_user.build_portfolio
   end
 
+  # Only allow a list of trusted parameters through
   def portfolio_params
     params.require(:portfolio).permit(:savings, :income, :expenses, :number_of_years, :inflation)
   end
