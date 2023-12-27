@@ -1,6 +1,7 @@
 <!-- app/views/portfolios/index.html.erb -->
 
-<div class="container" data-controller="finance">
+
+  <div class="container" data-controller="finance">
   <header>
     <h1>Financial Planning Tool</h1>
   </header>
@@ -12,41 +13,53 @@
 
         <div>
           <%= form.label :savings, 'Savings:' %>
-          <%= form.range_field :savings, in: 0..500000, data: { finance_target: "savings" } %>
-          <%= form.number_field :savings, in: 0..500000, data: { finance_target: "savings" } %>
+          <%= form.range_field :savings, in: 0..500000, data: { finance_target: "savingsSlider", action: "input->finance#updateChart" } %>
+          <%= form.number_field :savings, in: 0..500000, data: { finance_target: "savingsInput", action: "input->finance#updateChart" } %>
         </div>
 
         <div>
           <%= form.label :income, 'Income:' %>
-          <%= form.range_field :income, in: 0..500000, data: { finance_target: "income" } %>
-          <%= form.number_field :income, in: 0..500000, data: { finance_target: "income" } %>
+          <%= form.range_field :income, in: 0..500000, data: { finance_target: "incomeSlider", action: "input->finance#updateChart" } %>
+          <%= form.number_field :income, in: 0..500000, data: { finance_target: "incomeInput", action: "input->finance#updateChart" } %>
         </div>
 
         <div>
           <%= form.label :expenses, 'Expenses:' %>
-          <%= form.range_field :expenses, in: 0..500000, data: { finance_target: "expenses" } %>
-          <%= form.number_field :expenses, in: 0..500000, data: { finance_target: "expenses" } %>
+          <%= form.range_field :expenses, in: 0..500000, data: { finance_target: "expensesSlider", action: "input->finance#updateChart" } %>
+          <%= form.number_field :expenses, in: 0..500000, data: { finance_target: "expensesInput", action: "input->finance#updateChart" } %>
         </div>
 
         <div>
           <%= form.label :number_of_years, 'Number of Years:' %>
-          <%= form.range_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "years" } %>
-          <%= form.number_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "years" } %>
+          <%= form.range_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "numer_of_yearsSlider", action: "input->finance#updateChart" } %>
+          <%= form.number_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "number_of_yearsInput", action: "input->finance#updateChart" } %>
         </div>
 
         <div>
           <%= form.label :inflation, 'Inflation (%):' %>
-          <%= form.range_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflation" } %>
-          <%= form.number_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflation" } %>
+          <%= form.range_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflationSlider", action: "input->finance#updateChart" } %>
+          <%= form.number_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflationInput", action: "input->finance#updateChart" } %>
         </div>
 
         <%= form.submit "Update Chart" %>
       <% end %>
     </div>
 
-    <div class="chart-section">
-      <canvas data-finance-target="chart"></canvas>
+    <button data-action="finance#addFinancialSolution">Add Financial Solution</button>
+  
+  <div data-finance-target="solutionsContainer"></div>
+
+  <template data-finance-target="solutionTemplate">
+    <div class="financial-solution">
+      <label>Capital: <input type="number" class="capital" value="0"></label>
+      <label>Returns per Year (%): <input type="number" class="returns" value="0" step="0.1"></label>
+      <label>Duration (Years): <input type="number" class="duration" value="1" min="1" max="${yearsInput.value}"></label>
+      <button type="button" class="remove-solution">Remove</button>
     </div>
+  </template>
+
+  <canvas data-finance-target="chart"></canvas>
+</div>
   </main>
 
   <footer>
