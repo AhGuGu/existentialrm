@@ -31,7 +31,7 @@
 
         <div>
           <%= form.label :number_of_years, 'Number of Years:' %>
-          <%= form.range_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "numer_of_yearsSlider", action: "input->finance#updateChart" } %>
+          <%= form.range_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "number_of_yearsSlider", action: "input->finance#updateChart" } %>
           <%= form.number_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "number_of_yearsInput", action: "input->finance#updateChart" } %>
         </div>
 

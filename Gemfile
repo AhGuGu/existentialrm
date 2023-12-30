@@ -68,4 +68,4 @@ end
 
 gem "devise", "~> 4.9"
 gem "chartkick"
-gem "tailwindcss-rails", "~> 2.1"
+gem "tailwindcss-rails"

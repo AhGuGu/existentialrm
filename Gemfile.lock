@@ -273,7 +273,7 @@ DEPENDENCIES
   selenium-webdriver
   sprockets-rails
   stimulus-rails
-  tailwindcss-rails (~> 2.1)
+  tailwindcss-rails
   turbo-rails
   tzinfo-data
   web-console
