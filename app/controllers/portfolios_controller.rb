@@ -1,9 +1,13 @@
 class PortfoliosController < ApplicationController
-  before_action :authenticate_user!
+  before_action :authenticate_user!, :except => [:index]
   before_action :set_portfolio, only: [:show, :edit, :update]
 
   def index
+    unless current_user
+      @portfolio = Portfolio.new(params[:id])
+    else
     @portfolio = current_user.portfolio
+    end
   end
   # GET /portfolio
   # This action shows the user's portfolio
