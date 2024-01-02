@@ -1,14 +1,8 @@
-<!-- app/views/portfolios/index.html.erb -->
-
-
-  <div class="container" data-controller="finance">
-  <header>
-    <h1>Financial Planning Tool</h1>
-  </header>
-
-  <main>
+  
+  <div class="grid grid-cols-6 grid-rows-10">
+  <div class="row-start-1 row-end-12 col-start-1 col-end-5" data-controller="finance">
     <div class="input-section">
-      <h2>Income and Expense</h2>
+      <h2>Inflation Projection</h2>
       <%= form_with(model: @portfolio, local: true, data: { action: "input->finance#updateChart" }) do |form| %>
 
         <div>
@@ -45,24 +39,8 @@
       <% end %>
     </div>
 
-    <button data-action="finance#addFinancialSolution">Add Financial Solution</button>
-  
-  <div data-finance-target="solutionsContainer"></div>
-
-  <template data-finance-target="solutionTemplate">
-    <div class="financial-solution">
-      <label>Capital: <input type="number" class="capital" value="0"></label>
-      <label>Returns per Year (%): <input type="number" class="returns" value="0" step="0.1"></label>
-      <label>Duration (Years): <input type="number" class="duration" value="1" min="1" max="${yearsInput.value}"></label>
-      <button type="button" class="remove-solution">Remove</button>
-    </div>
-  </template>
-
-  <canvas data-finance-target="chart"></canvas>
+ 
+ <div class="col-start-5 col-end-12 row-start-1 row-end-12">
+    <canvas data-finance-target="chart"></canvas>
 </div>
-  </main>
-
-  <footer>
-    <p>&copy; <%= Time.current.year %> Financial Tool Corporation</p>
-  </footer>
 </div>
