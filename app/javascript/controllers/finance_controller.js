@@ -92,8 +92,22 @@ export default class extends Controller {
       options: {
         scales: {
           y: {
-            beginAtZero: true
-          }
+            beginAtZero: true,
+            border: {
+              color: 'white',
+            },
+            grid: {
+              color: 'gray'
+            },
+          },
+          x: {
+            border: {
+              color: 'white',
+            },
+            grid: {
+              color: 'gray'
+            },
+          },
         }
       }
     });
