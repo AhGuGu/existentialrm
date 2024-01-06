@@ -99,6 +99,9 @@ export default class extends Controller {
             grid: {
               color: 'gray'
             },
+            ticks: {
+              color: 'white'
+            },
           },
           x: {
             border: {
@@ -106,6 +109,9 @@ export default class extends Controller {
             },
             grid: {
               color: 'gray'
+            },
+            ticks: {
+              color: 'white'
             },
           },
         }
