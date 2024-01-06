@@ -35,7 +35,7 @@
           <%= form.range_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflationSlider", action: "input->finance#updateChart" } %>
           <%= form.number_field :inflation, in: 0..20, step: 0.1, class:"text-gray-900", data: { finance_target: "inflationInput", action: "input->finance#updateChart" } %>
         </div>
-        <%= form.submit "Update Chart", class:"flex w-28 justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+        <%= form.submit "Save Chart", class:"flex w-28 justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
       <% end %>
     </div>
 
