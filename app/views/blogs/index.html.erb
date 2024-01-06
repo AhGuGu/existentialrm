@@ -1,7 +1,4 @@
-<div class="w-full col-start-2 col-end-10 row-start-1 row-end-10">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
-  <% end %>
+
 
   <div class="flex justify-between items-center">
 
@@ -10,7 +7,7 @@
     <% end %>
     </div>
 
-  <div id="blogs" class="min-w-full">
+  <div id="blogs" class="w-full grid grid-cols-12 grid-rows-10">
     <%= render @blogs %>
   </div>
 </div>
