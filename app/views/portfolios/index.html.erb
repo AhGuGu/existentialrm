@@ -1,46 +1,46 @@
   
+  
   <div class="portfolio-container grid grid-rows-10 grid-cols-10 px-24 py-10" data-controller="finance">
 
     <div class="input-section row-start-1 row-end-10 col-start-1 col-end-4">
-      <h2>Inflation Projection</h2>
+      
       <%= form_with(model: @portfolio, local: true, data: { action: "input->finance#updateChart" }) do |form| %>
-
+      
         <div>
           <%= form.label :savings, 'Savings:' %><br>
-          <%= form.range_field :savings, in: 0..500000, data: { finance_target: "savingsSlider", action: "input->finance#updateChart" } %>
-          <%= form.number_field :savings, in: 0..500000, data: { finance_target: "savingsInput", action: "input->finance#updateChart" } %>
+          <%= form.range_field :savings, in: 0..500000, data: { finance_target: "savingsSlider", action: "input->finance#updateChart" }%>
+          <%= form.number_field :savings, in: 0..500000, class:"text-gray-900", data: { finance_target: "savingsInput", action: "input->finance#updateChart" } %>
         </div>
 
         <div>
           <%= form.label :income, 'Income:' %><br>
           <%= form.range_field :income, in: 0..500000, data: { finance_target: "incomeSlider", action: "input->finance#updateChart" } %>
-          <%= form.number_field :income, in: 0..500000, data: { finance_target: "incomeInput", action: "input->finance#updateChart" } %>
+          <%= form.number_field :income, in: 0..500000, class:"text-gray-900", data: { finance_target: "incomeInput", action: "input->finance#updateChart" } %>
         </div>
 
         <div>
           <%= form.label :expenses, 'Expenses:' %><br>
           <%= form.range_field :expenses, in: 0..500000, data: { finance_target: "expensesSlider", action: "input->finance#updateChart" } %>
-          <%= form.number_field :expenses, in: 0..500000, data: { finance_target: "expensesInput", action: "input->finance#updateChart" } %>
+          <%= form.number_field :expenses, in: 0..500000, class:"text-gray-900", data: { finance_target: "expensesInput", action: "input->finance#updateChart" } %>
         </div>
 
         <div>
           <%= form.label :number_of_years, 'Number of Years:' %><br>
           <%= form.range_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "number_of_yearsSlider", action: "input->finance#updateChart" } %>
-          <%= form.number_field :number_of_years, in: 1..50, step: 1, data: { finance_target: "number_of_yearsInput", action: "input->finance#updateChart" } %>
+          <%= form.number_field :number_of_years, in: 1..50, class:"text-gray-900", step: 1, data: { finance_target: "number_of_yearsInput", action: "input->finance#updateChart" } %>
         </div>
 
-        <div>
+        <div class="mb-4">
           <%= form.label :inflation, 'Inflation (%):' %><br>
           <%= form.range_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflationSlider", action: "input->finance#updateChart" } %>
-          <%= form.number_field :inflation, in: 0..20, step: 0.1, data: { finance_target: "inflationInput", action: "input->finance#updateChart" } %>
+          <%= form.number_field :inflation, in: 0..20, step: 0.1, class:"text-gray-900", data: { finance_target: "inflationInput", action: "input->finance#updateChart" } %>
         </div>
-
-        <%= form.submit "Update Chart" %>
+        <%= form.submit "Update Chart", class:"flex w-28 justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
       <% end %>
     </div>
 
 
- <div class="col-start-4 col-end-11 row-start-1 row-end-10">
+ <div class="col-start-4 col-end-11 row-start-1 row-end-7" style="height:100%; width:100%">
     <canvas data-finance-target="chart"></canvas>
 </div>
 </div>
