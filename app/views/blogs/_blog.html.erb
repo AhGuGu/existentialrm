@@ -1,0 +1,21 @@
+<div id="<%= dom_id blog %>" class=" col-start-3 col-end-11 border-b mt-4">
+      <article class="flex max-w-xl flex-col items-start justify-between">
+        <div class="flex items-center gap-x-4 text-xs">
+        <% if blog.present? %>
+        <p>Posted on: <%= blog.created_at.to_formatted_s(:long) %></p> 
+        <% end %>
+        </div>
+        <div class="group relative mb-8">
+          <h3 class="mt-3 text-lg font-semibold leading-6 text-gray-400 group-hover:text-gray-600">
+            <%= link_to blog.title, blog %>
+          </h3>
+          <p class="mt-5 line-clamp-3 text-sm leading-6 text-gray-400"><%= blog.content %></p>
+        </div>
+        
+        <% if current_user&.admin? %>
+        <%= link_to "Edit this blog", edit_blog_path(blog), class:"flex w-28 justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+        <% end %>
+        
+      
+      </article> 
+</div>

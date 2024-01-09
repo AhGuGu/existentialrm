@@ -11,9 +11,9 @@
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
   </head>
 
-  <body>
+  <body class="bg-gray-800">
   <%= render "layouts/navbar" %>
-    <main class="container mx-auto px-5">
+    <main class="container mx-auto px-24 py-10 text-gray-200">
       <%= yield %>
     </main>
   </body>
