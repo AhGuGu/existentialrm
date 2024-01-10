@@ -20,12 +20,12 @@
       
         <div class="hidden sm:ml-6 sm:block">
           <div class="flex space-x-4">
-            <%= link_to "Thoughts", blogs_path, class:"text-gray-300 hover:bg-gray-700 hover:text-white rounded-md px-3 py-2 text-sm font-medium" %>
-            <%= link_to "Portfolio", root_path, class:"text-gray-300 hover:bg-gray-700 hover:text-white rounded-md px-3 py-2 text-sm font-medium" %>
+            <%= link_to "Thoughts", blogs_path, class:"text-gray-300 hover:bg-gray-700 hover:text-white rounded-md px-3 py-2 text-md font-medium" %>
+            <%= link_to "Portfolio", root_path, class:"text-gray-300 hover:bg-gray-700 hover:text-white rounded-md px-3 py-2 text-md font-medium" %>
             <% if user_signed_in? %>
-            <%= button_to("Log Out", destroy_user_session_path, method: :delete, class:"text-gray-300 hover:bg-gray-700 hover:text-white rounded-md px-3 py-2 text-sm font-medium") %>
+            <%= button_to("Log Out", destroy_user_session_path, method: :delete, class:"text-gray-300 hover:bg-gray-700 hover:text-white rounded-md px-3 py-2 text-md font-medium") %>
             <% else %>
-            <%= link_to "Log in", new_user_session_path, class:"text-gray-300 hover:bg-gray-700 hover:text-white rounded-md px-3 py-2 text-sm font-medium" %>
+            <%= link_to "Log in", new_user_session_path, class:"text-gray-300 hover:bg-gray-700 hover:text-white rounded-md px-3 py-2 text-md font-medium" %>
             <% end %>
             </div>
         </div>
