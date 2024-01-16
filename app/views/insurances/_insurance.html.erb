@@ -1,0 +1,67 @@
+<div id="<%= dom_id insurance %>">
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Name:</strong>
+    <%= insurance.name %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Type:</strong>
+    <%= insurance.insurance_type %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Premium mode:</strong>
+    <%= insurance.premium_mode %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Premium tenor:</strong>
+    <%= insurance.premium_tenor %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Tenor:</strong>
+    <%= insurance.tenor %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Payout:</strong>
+    <%= insurance.payout %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Payout start:</strong>
+    <%= insurance.payout_start %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Payout mode:</strong>
+    <%= insurance.payout_mode %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Payout duration:</strong>
+    <%= insurance.payout_duration %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Maturity date:</strong>
+    <%= insurance.maturity_date %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Marturity amount:</strong>
+    <%= insurance.marturity_amount %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Portfolio:</strong>
+    <%= insurance.portfolio_id %>
+  </p>
+
+  <% if action_name != "show" %>
+    <%= link_to "Show this insurance", portfolio_insurance_path(@portfolio, insurance), class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Edit this insurance", edit_portfolio_insurance_path(@portfolio, insurance), class: "rounded-lg py-3 ml-2 px-5 bg-gray-100 inline-block font-medium" %>
+    <hr class="mt-6">
+  <% end %>
+</div>

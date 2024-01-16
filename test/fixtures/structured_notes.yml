@@ -1,0 +1,35 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  capital: MyString
+  payout: false
+  payout_percentage: MyString
+  payout_frequency: MyString
+  underlying1: MyString
+  underlying2: MyString
+  underlying3: MyString
+  underlying4: MyString
+  tenor: MyString
+  knock_out: MyString
+  knock_in: MyString
+  put_strike: MyString
+  knock_out_step_down: MyString
+  portfolio: one
+
+two:
+  name: MyString
+  capital: MyString
+  payout: false
+  payout_percentage: MyString
+  payout_frequency: MyString
+  underlying1: MyString
+  underlying2: MyString
+  underlying3: MyString
+  underlying4: MyString
+  tenor: MyString
+  knock_out: MyString
+  knock_in: MyString
+  put_strike: MyString
+  knock_out_step_down: MyString
+  portfolio: two

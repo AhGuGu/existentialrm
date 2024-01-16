@@ -1,0 +1,31 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  type: 
+  capital: MyString
+  start_date: MyString
+  start_price: MyString
+  units: MyString
+  dividend: false
+  dividend_mode: MyString
+  dividend_amount: MyString
+  end_date: MyString
+  end_price: MyString
+  end_amount: MyString
+  portfolio: one
+
+two:
+  name: MyString
+  type: 
+  capital: MyString
+  start_date: MyString
+  start_price: MyString
+  units: MyString
+  dividend: false
+  dividend_mode: MyString
+  dividend_amount: MyString
+  end_date: MyString
+  end_price: MyString
+  end_amount: MyString
+  portfolio: two

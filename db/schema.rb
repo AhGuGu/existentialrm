@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2024_01_06_081553) do
+ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -58,16 +58,98 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_06_081553) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "bonds", force: :cascade do |t|
+    t.string "name"
+    t.integer "capital"
+    t.integer "start_price"
+    t.boolean "coupon"
+    t.decimal "coupon_amount"
+    t.string "coupon_mode"
+    t.boolean "perpetual"
+    t.date "call_date"
+    t.decimal "callable_coupon"
+    t.date "mautirty_date"
+    t.decimal "end_price"
+    t.bigint "portfolio_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id"], name: "index_bonds_on_portfolio_id"
+  end
+
+  create_table "insurances", force: :cascade do |t|
+    t.string "name"
+    t.string "insurance_type"
+    t.integer "premium"
+    t.string "premium_mode"
+    t.integer "premium_tenor"
+    t.integer "tenor"
+    t.integer "payout"
+    t.integer "payout_amount"
+    t.date "payout_start"
+    t.string "payout_mode"
+    t.integer "payout_duration"
+    t.date "maturity_date"
+    t.integer "marturity_amount"
+    t.bigint "portfolio_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id"], name: "index_insurances_on_portfolio_id"
+  end
+
   create_table "portfolios", force: :cascade do |t|
     t.integer "savings"
     t.integer "income"
     t.integer "expenses"
     t.integer "number_of_years"
-    t.integer "inflation"
+    t.decimal "inflation", precision: 10, scale: 2
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_portfolios_on_user_id"
+  end
+
+  create_table "structured_notes", force: :cascade do |t|
+    t.string "name"
+    t.integer "capital"
+    t.boolean "payout"
+    t.decimal "payout_percentage"
+    t.string "payout_frequency"
+    t.string "underlying1"
+    t.integer "underlying1_start_price"
+    t.string "underlying2"
+    t.integer "underlying2_start_price"
+    t.string "underlying3"
+    t.integer "underlying3_start_price"
+    t.string "underlying4"
+    t.integer "underlying4_start_price"
+    t.integer "tenor"
+    t.decimal "knock_out"
+    t.decimal "knock_in"
+    t.decimal "put_strike"
+    t.decimal "knock_out_step_down"
+    t.bigint "portfolio_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id"], name: "index_structured_notes_on_portfolio_id"
+  end
+
+  create_table "unit_trusts", force: :cascade do |t|
+    t.string "name"
+    t.string "unit_trust_type"
+    t.integer "capital"
+    t.date "start_date"
+    t.integer "start_price"
+    t.integer "units"
+    t.boolean "dividend"
+    t.string "dividend_mode"
+    t.integer "dividend_amount"
+    t.date "end_date"
+    t.integer "end_price"
+    t.integer "end_amount"
+    t.bigint "portfolio_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["portfolio_id"], name: "index_unit_trusts_on_portfolio_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -85,5 +167,9 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_06_081553) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "bonds", "portfolios"
+  add_foreign_key "insurances", "portfolios"
   add_foreign_key "portfolios", "users"
+  add_foreign_key "structured_notes", "portfolios"
+  add_foreign_key "unit_trusts", "portfolios"
 end

@@ -35,40 +35,37 @@ export default class extends Controller {
   }
 
   updateChart(event) {
-    event.preventDefault();
+    if (event) event.preventDefault();
     this.syncValues(event.target);
+  
+    console.log('Chart updated with values:', {
+      savings: this.savingsInputTarget.value,
+      income: this.incomeInputTarget.value,
+      // ... other values
+    });
+  
     this.initializeChart();
   }
 
   syncValues(target) {
-    const targetType = target.type;
-    let targetName = target.getAttribute('name');
-
-    // Extract the key part from the name, e.g., "portfolio[savings]" -> "savings"
-    const matches = targetName.match(/\[(.*?)\]/);
-    if (matches && matches.length > 1) {
-      targetName = matches[1];
-    } else {
-      console.error('Unexpected target name format:', targetName);
+    const targetName = target.name.split('[').pop().split(']').shift(); // Extracts the key name
+  
+    if (!targetName) {
+      console.error('Unexpected target name format:', target.name);
       return;
     }
-
-    if (targetType === 'range') {
-      const inputTargetName = `${targetName}InputTarget`;
-      if (this[inputTargetName]) {
-        this[inputTargetName].value = target.value;
-      } else {
-        console.error('Input target not found:', inputTargetName);
-      }
-    } else if (targetType === 'number') {
-      const sliderTargetName = `${targetName}SliderTarget`;
-      if (this[sliderTargetName]) {
-        this[sliderTargetName].value = target.value;
-      } else {
-        console.error('Slider target not found:', sliderTargetName);
-      }
+  
+    // Assuming the target name is correct and targets are correctly named in data attributes
+    const inputTarget = this[`${targetName}InputTarget`];
+    const sliderTarget = this[`${targetName}SliderTarget`];
+  
+    if (target.type === 'range' && inputTarget) {
+      inputTarget.value = target.value;
+    } else if (target.type === 'number' && sliderTarget) {
+      sliderTarget.value = target.value;
     }
   }
+  
 
   initializeChart() {
     const ctx = this.chartTarget.getContext('2d');

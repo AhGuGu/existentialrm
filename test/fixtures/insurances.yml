@@ -1,0 +1,29 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  type: 
+  premium_mode: MyString
+  premium_tenor: MyString
+  tenor: MyString
+  payout: false
+  payout_start: MyString
+  payout_mode: MyString
+  payout_duration: MyString
+  maturity_date: MyString
+  marturity_amount: MyString
+  portfolio: one
+
+two:
+  name: MyString
+  type: 
+  premium_mode: MyString
+  premium_tenor: MyString
+  tenor: MyString
+  payout: false
+  payout_start: MyString
+  payout_mode: MyString
+  payout_duration: MyString
+  maturity_date: MyString
+  marturity_amount: MyString
+  portfolio: two

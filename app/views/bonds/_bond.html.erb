@@ -1,0 +1,67 @@
+<div id="<%= dom_id bond %>">
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Name:</strong>
+    <%= bond.name %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Capital:</strong>
+    <%= bond.capital %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Start price:</strong>
+    <%= bond.start_price %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Coupon:</strong>
+    <%= bond.coupon %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Coupon amount:</strong>
+    <%= bond.coupon_amount %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Coupon mode:</strong>
+    <%= bond.coupon_mode %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Perpetual:</strong>
+    <%= bond.perpetual %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Call date:</strong>
+    <%= bond.call_date %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Callable coupon:</strong>
+    <%= bond.callable_coupon %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Mautirty date:</strong>
+    <%= bond.mautirty_date %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">End price:</strong>
+    <%= bond.end_price %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Portfolio:</strong>
+    <%= bond.portfolio_id %>
+  </p>
+
+  <% if action_name != "show" %>
+    <%= link_to "Show this bond", bond, class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Edit this bond", edit_bond_path(bond), class: "rounded-lg py-3 ml-2 px-5 bg-gray-100 inline-block font-medium" %>
+    <hr class="mt-6">
+  <% end %>
+</div>

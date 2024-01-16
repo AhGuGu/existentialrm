@@ -1,0 +1,29 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  capital: MyString
+  start_price: MyString
+  coupon: false
+  coupon_amount: MyString
+  coupon_mode: MyString
+  perpetual: false
+  call_date: MyString
+  callable_coupon: MyString
+  mautirty_date: MyString
+  end_price: MyString
+  portfolio: one
+
+two:
+  name: MyString
+  capital: MyString
+  start_price: MyString
+  coupon: false
+  coupon_amount: MyString
+  coupon_mode: MyString
+  perpetual: false
+  call_date: MyString
+  callable_coupon: MyString
+  mautirty_date: MyString
+  end_price: MyString
+  portfolio: two

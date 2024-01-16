@@ -18,16 +18,17 @@ class PortfoliosController < ApplicationController
   # GET /portfolio/new
   # This action is for the new portfolio form
   def new
-    @portfolio = current_user.build_portfolio
+    @portfolio = current_user.portfolios.build
   end
 
   # POST /portfolio
   # This action handles the creation of a new portfolio
   def create
+    
     @portfolio = current_user.build_portfolio(portfolio_params)
 
     if @portfolio.save
-      redirect_to portfolio_path, notice: 'Portfolio was successfully created.'
+      redirect_to root_path, notice: 'Portfolio was successfully created.'
     else
       render :new
     end
@@ -42,8 +43,9 @@ class PortfoliosController < ApplicationController
   # PATCH/PUT /portfolio
   # This action handles the update of the portfolio
   def update
+    
     if @portfolio.update(portfolio_params)
-      redirect_to portfolio_path, notice: 'Portfolio was successfully updated.'
+      redirect_to root_path, notice: 'Portfolio was successfully updated.'
     else
       render :edit
     end
@@ -53,7 +55,7 @@ class PortfoliosController < ApplicationController
 
   # Use this method to set the portfolio instance variable
   def set_portfolio
-    @portfolio = current_user.portfolio || current_user.build_portfolio
+    @portfolio = current_user.portfolio
   end
 
   # Only allow a list of trusted parameters through

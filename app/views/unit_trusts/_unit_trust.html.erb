@@ -1,0 +1,72 @@
+<div id="<%= dom_id unit_trust %>">
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Name:</strong>
+    <%= unit_trust.name %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Type:</strong>
+    <%= unit_trust.type %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Capital:</strong>
+    <%= unit_trust.capital %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Start date:</strong>
+    <%= unit_trust.start_date %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Start price:</strong>
+    <%= unit_trust.start_price %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Units:</strong>
+    <%= unit_trust.units %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Dividend:</strong>
+    <%= unit_trust.dividend %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Dividend mode:</strong>
+    <%= unit_trust.dividend_mode %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Dividend amount:</strong>
+    <%= unit_trust.dividend_amount %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">End date:</strong>
+    <%= unit_trust.end_date %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">End price:</strong>
+    <%= unit_trust.end_price %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">End amount:</strong>
+    <%= unit_trust.end_amount %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Portfolio:</strong>
+    <%= unit_trust.portfolio_id %>
+  </p>
+
+  <% if action_name != "show" %>
+    <%= link_to "Show this unit trust", unit_trust, class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Edit this unit trust", edit_unit_trust_path(unit_trust), class: "rounded-lg py-3 ml-2 px-5 bg-gray-100 inline-block font-medium" %>
+    <hr class="mt-6">
+  <% end %>
+</div>

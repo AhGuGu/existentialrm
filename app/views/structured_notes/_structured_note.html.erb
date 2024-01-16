@@ -1,0 +1,82 @@
+<div id="<%= dom_id structured_note %>">
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Name:</strong>
+    <%= structured_note.name %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Capital:</strong>
+    <%= structured_note.capital %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Payout:</strong>
+    <%= structured_note.payout %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Payout percentage:</strong>
+    <%= structured_note.payout_percentage %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Payout frequency:</strong>
+    <%= structured_note.payout_frequency %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Underlying1:</strong>
+    <%= structured_note.underlying1 %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Underlying2:</strong>
+    <%= structured_note.underlying2 %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Underlying3:</strong>
+    <%= structured_note.underlying3 %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Underlying4:</strong>
+    <%= structured_note.underlying4 %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Tenor:</strong>
+    <%= structured_note.tenor %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Knock out:</strong>
+    <%= structured_note.knock_out %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Knock in:</strong>
+    <%= structured_note.knock_in %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Put strike:</strong>
+    <%= structured_note.put_strike %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Knock out step down:</strong>
+    <%= structured_note.knock_out_step_down %>
+  </p>
+
+  <p class="my-5">
+    <strong class="block font-medium mb-1">Portfolio:</strong>
+    <%= structured_note.portfolio_id %>
+  </p>
+
+  <% if action_name != "show" %>
+    <%= link_to "Show this structured note", structured_note, class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Edit this structured note", edit_structured_note_path(structured_note), class: "rounded-lg py-3 ml-2 px-5 bg-gray-100 inline-block font-medium" %>
+    <hr class="mt-6">
+  <% end %>
+</div>
