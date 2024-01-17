@@ -44,21 +44,5 @@
     <canvas data-finance-target="chart"></canvas>
 </div>
 
-<div class="col-start-3 col-end-6 row-start-8 row-end-11 object-contain">
-<% if @portfolio.insurances.any? %>
-  <%= link_to 'Insurance Chart', portfolio_insurances_path(@portfolio), class: 'btn btn-primary' %>
 
-  <% @portfolio.insurances.each do |insurance| %>
-    <li><%= insurance.name %> - <%= insurance.insurance_type %></li>
-  <% end %>
-<% else %>
-  <p>No insurances available.</p>
-  <% if @portfolio.insurances.any? %>
-    <!-- Code to display insurances -->
-  <% else %>
-    <p>No insurances available.</p>
-    <%= link_to 'Add New Insurance', new_portfolio_insurance_path(@portfolio), class: 'btn btn-primary' %>
-  <% end %>
-  <% end %>
-</div>
 

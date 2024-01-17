@@ -1,5 +1,6 @@
 class InsurancesController < ApplicationController
-    before_action :set_portfolio
+  before_action :authenticate_user! # Ensure user is logged in
+  before_action :set_portfolio
   before_action :set_insurance, only: [:show, :edit, :update, :destroy]
 
   # GET /portfolios/:portfolio_id/insurances
@@ -50,7 +51,7 @@ class InsurancesController < ApplicationController
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_portfolio
-      @portfolio = Portfolio.find(params[:portfolio_id])
+      @portfolio = current_user.portfolio
     end
 
     def set_insurance

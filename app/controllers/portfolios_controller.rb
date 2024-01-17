@@ -6,7 +6,7 @@ class PortfoliosController < ApplicationController
     unless current_user
       @portfolio = Portfolio.new(params[:id])
     else
-    @portfolio = current_user.portfolio
+      @portfolio = current_user.portfolio || current_user.build_portfolio
     end
   end
   # GET /portfolio
