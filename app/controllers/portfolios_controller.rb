@@ -3,10 +3,10 @@ class PortfoliosController < ApplicationController
   before_action :set_portfolio, only: [:show, :edit, :update]
 
   def index
-    unless current_user
-      @portfolio = Portfolio.new(params[:id])
+    if current_user
+      @portfolio = current_user.portfolio || current_user.create_portfolio
     else
-      @portfolio = current_user.portfolio || current_user.build_portfolio
+      redirect_to root_path
     end
   end
   # GET /portfolio

@@ -43,7 +43,7 @@
 
   <div class="my-5">
     <%= form.label :payout %>
-    <%= form.check_box :payout, class: "block mt-2 h-5 w-5" %>
+    <%= form.text_field :payout_start, class: "block shadow rounded-md border border-gray-200 outline-none px-3 py-2 mt-2 w-full" %>
   </div>
 
   <div class="my-5">
@@ -69,11 +69,6 @@
   <div class="my-5">
     <%= form.label :marturity_amount %>
     <%= form.text_field :marturity_amount, class: "block shadow rounded-md border border-gray-200 outline-none px-3 py-2 mt-2 w-full" %>
-  </div>
-
-  <div class="my-5">
-    <%= form.label :portfolio_id %>
-    <%= form.text_field :portfolio_id, class: "block shadow rounded-md border border-gray-200 outline-none px-3 py-2 mt-2 w-full" %>
   </div>
 
   <div class="inline">
