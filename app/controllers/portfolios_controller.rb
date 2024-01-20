@@ -6,7 +6,7 @@ class PortfoliosController < ApplicationController
     if current_user
       @portfolio = current_user.portfolio || current_user.create_portfolio
     else
-      redirect_to root_path
+      
     end
   end
   # GET /portfolio

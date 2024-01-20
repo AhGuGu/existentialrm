@@ -45,11 +45,14 @@
 </div>
 
 <div class="col-start-3 col-end-6 row-start-8 row-end-11 object-contain  p-1">
-<% if @portfolio.insurances.any? %>
+<% if @portfolio && @portfolio.insurances.any? %>
   <%= link_to 'Insurance Chart', portfolio_insurances_path(@portfolio), class: 'btn btn-primary' %>
   <% @portfolio.insurances.each do |insurance| %>
     <li><%= insurance.name %> - <%= insurance.insurance_type %></li>
   <% end %>
+<% else %>
+  <p>No portfolio or insurances found.</p>
+  <!-- Alternatively, provide a link to create a portfolio or insurances -->
 <% end %>
 
 <% if @portfolio.present? %>
