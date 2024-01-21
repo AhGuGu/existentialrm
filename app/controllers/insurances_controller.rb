@@ -6,6 +6,10 @@ class InsurancesController < ApplicationController
   # GET /portfolios/:portfolio_id/insurances
   def index
     @insurances = @portfolio.insurances
+    respond_to do |format|
+      format.html # continue to support HTML
+      format.json { render json: @insurances }
+    end
   end
 
   # GET /portfolios/:portfolio_id/insurances/:id

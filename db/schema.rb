@@ -83,7 +83,6 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
     t.string "premium_mode"
     t.integer "premium_tenor"
     t.integer "tenor"
-    t.integer "payout"
     t.integer "payout_amount"
     t.date "payout_start"
     t.string "payout_mode"

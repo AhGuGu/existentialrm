@@ -7,7 +7,6 @@ class CreateInsurances < ActiveRecord::Migration[7.1]
       t.string :premium_mode
       t.integer :premium_tenor
       t.integer :tenor
-      t.integer :payout
       t.integer :payout_amount
       t.date :payout_start
       t.string :payout_mode
