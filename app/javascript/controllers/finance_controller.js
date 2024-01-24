@@ -1,12 +1,16 @@
 import { Controller } from "@hotwired/stimulus";
 
-
 export default class extends Controller {
-  static targets = ["chart", "incomeSlider", "incomeInput", "expensesSlider", "expensesInput", "savingsSlider", "savingsInput", "number_of_yearsSlider", "number_of_yearsInput", "inflationSlider", "inflationInput", "solutionsContainer", "solutionTemplate"];
+  static targets = ["chart", "incomeSlider", "incomeInput", "expensesSlider", "expensesInput", "savingsSlider", "savingsInput", "number_of_yearsSlider", "number_of_yearsInput", "inflationSlider", "inflationInput"];
 
   connect() {
     this.portfolioId = this.data.get("portfolio-id");
-    this.initializeChart();
+
+    if (this.portfolioId) {
+      this.initializeChart();
+    } else {
+      console.log("No portfolio ID present. User might not be logged in or might not have a portfolio.");
+    }
   }
 
   updateChart(event) {
@@ -16,8 +20,7 @@ export default class extends Controller {
   }
 
   syncValues(target) {
-    const targetName = target.name.split('[').pop().split(']').shift(); // Extracts the key name
-  
+    const targetName = target.name.split('[').pop().split(']').shift();
     if (!targetName) {
       console.error('Unexpected target name format:', target.name);
       return;
@@ -34,21 +37,15 @@ export default class extends Controller {
   }
 
   initializeChart() {
-    const ctx = this.chartTarget.getContext('2d');
-    const financialData = this.calculateChartData();
-  
     this.fetchInsuranceData().then(insuranceData => {
-      // Ensure insuranceData is an array
-      if (!Array.isArray(insuranceData)) {
-        console.error('Expected an array for insurance data, received:', insuranceData);
-        return; // Exit if it's not an array
-      }
-      const insuranceChartData = this.calculateInsuranceChartData(insuranceData);
-  
+      const ctx = this.chartTarget.getContext('2d');
+      const financialData = this.calculateChartData();
+      const insuranceDatasets = this.createInsuranceDatasets(insuranceData, financialData.length);
+
       if (this.financeChart) {
         this.financeChart.destroy();
       }
-  
+
       this.financeChart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -60,14 +57,13 @@ export default class extends Controller {
               borderColor: 'rgb(75, 192, 192)',
               tension: 0.1
             },
-            ...insuranceChartData
+            ...insuranceDatasets
           ]
         },
         options: this.chartOptions()
       });
     });
   }
-  
 
   generateLabels() {
     const years = parseInt(this.number_of_yearsInputTarget.value);
@@ -90,50 +86,43 @@ export default class extends Controller {
       const yearlyIncome = income - inflatedExpenses;
       cumulativeIncome += yearlyIncome;
       currentSavings = savings + cumulativeIncome;
+
       data.push(currentSavings);
     }
 
     return data;
   }
 
-  calculateInsuranceChartData(insurances) {
-    return insurances.map(insurance => {
-      let values = [];
-      let currentBalance = 0;
-  
-      for (let year = 1; year <= insurance.tenor; year++) {
-        if (year === 1) {
-          // Set the initial value to the premium
-          currentBalance = insurance.premium;
-        }
-  
-        // Determine the start of the payout period
-        const payoutStart = insurance.payout_start ? insurance.payout_start : insurance.premium_tenor + 1;
-  
-        // Add the payout each year during the payout period
-        if (year >= payoutStart && year < payoutStart + insurance.payout_duration) {
-          currentBalance += insurance.payout;
-        }
-  
-        // Add the current balance for this year to the values array
-        values.push(currentBalance);
-      }
-  
-      return {
-        label: insurance.name,
-        data: values,
-        borderColor: this.getRandomColor(),
-        tension: 0.1
-      };
-    });
+  createInsuranceDatasets(insurances, years) {
+    return insurances.map(insurance => ({
+      label: insurance.name,
+      data: this.calculateInsurancePayoutsOverTime(insurance, years),
+      borderColor: this.getRandomColor(),
+      fill: false,
+      tension: 0.1
+    }));
   }
-  
+
+  calculateInsurancePayoutsOverTime(insurance, years) {
+    let payouts = new Array(years).fill(0);
+
+    for (let year = 1; year <= years; year++) {
+      const payoutStart = insurance.payout_start || insurance.premium_tenor + 1;
+      const payoutEnd = payoutStart + insurance.payout_duration;
+
+      if (year >= payoutStart && year <= payoutEnd) {
+        payouts[year - 1] = insurance.payout;
+      }
+    }
+
+    return payouts;
+  }
+
   fetchInsuranceData() {
     if (!this.portfolioId) {
-      console.error("Portfolio ID is undefined.");
-      return Promise.resolve([]); // Return an empty array to avoid further errors
+      return Promise.resolve([]);
     }
-  
+
     return fetch(`/portfolios/${this.portfolioId}/insurances.json`)
       .then(response => response.json())
       .then(data => {
@@ -158,25 +147,25 @@ export default class extends Controller {
         y: {
           beginAtZero: true,
           border: {
-              color: 'white',
-            },
-            grid: {
-              color: 'gray'
-            },
-            ticks: {
-              color: 'white'
-            },
+            color: 'white',
+          },
+          grid: {
+            color: 'gray'
+          },
+          ticks: {
+            color: 'white'
+          },
         },
         x: {
           border: {
-              color: 'white',
-            },
-            grid: {
-              color: 'gray'
-            },
-            ticks: {
-              color: 'white'
-            },
+            color: 'white',
+          },
+          grid: {
+            color: 'gray'
+          },
+          ticks: {
+            color: 'white'
+          },
         },
       }
     };
@@ -184,4 +173,3 @@ export default class extends Controller {
 
   // ... other methods if needed
 }
-

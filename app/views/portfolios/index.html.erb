@@ -1,7 +1,9 @@
-  
-  
-  <div class="grid grid-cols-10 grid-rows-10 gap-3" data-controller="finance">
 
+  <% if @portfolio.present? %>
+  <div class="grid grid-cols-10 grid-rows-10 gap-3" data-controller="finance" data-portfolio-id="<%= @portfolio.id %>">
+  <% else %>
+  <div class="grid grid-cols-10 grid-rows-10 gap-3" data-controller="finance">
+<% end %>
     <div class="input-section row-start-1 row-end-10 col-start-1 col-end-3">
       
       <%= form_with(model: @portfolio, local: true, data: { action: "input->finance#updateChart" }) do |form| %>

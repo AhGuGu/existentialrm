@@ -3,11 +3,8 @@ class PortfoliosController < ApplicationController
   before_action :set_portfolio, only: [:show, :edit, :update]
 
   def index
-    if current_user
-      @portfolio = current_user.portfolio || current_user.create_portfolio
-    else
-      
-    end
+    @portfolio = current_user.portfolio if current_user
+    
   end
   # GET /portfolio
   # This action shows the user's portfolio
