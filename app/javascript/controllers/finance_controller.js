@@ -5,12 +5,15 @@ export default class extends Controller {
 
   connect() {
     this.portfolioId = this.data.get("portfolio-id");
-
+  
     if (this.portfolioId) {
       this.initializeChart();
     } else {
       console.log("No portfolio ID present. User might not be logged in or might not have a portfolio.");
+      // Consider adding logic to handle this case, like showing a message to the user
     }
+    const portfolioId = this.data.get("portfolio-id");
+    console.log("Portfolio ID:", portfolioId);
   }
 
   updateChart(event) {
@@ -102,35 +105,43 @@ export default class extends Controller {
       tension: 0.1
     }));
   }
-
+  
   calculateInsurancePayoutsOverTime(insurance, years) {
     let payouts = new Array(years).fill(0);
-
+  
+    // Convert payout_start from date to year offset if needed
+    const payoutStartYear = insurance.payout_start ? new Date(insurance.payout_start).getFullYear() : new Date().getFullYear() + (insurance.premium_tenor || 0);
+    const currentYear = new Date().getFullYear();
+    const payoutStartOffset = payoutStartYear - currentYear;
+  
     for (let year = 1; year <= years; year++) {
-      const payoutStart = insurance.payout_start || insurance.premium_tenor + 1;
-      const payoutEnd = payoutStart + insurance.payout_duration;
-
-      if (year >= payoutStart && year <= payoutEnd) {
-        payouts[year - 1] = insurance.payout;
+      // Check if the current year is within the payout period
+      if (year >= payoutStartOffset && year < payoutStartOffset + insurance.payout_duration) {
+        payouts[year - 1] = insurance.payout_amount;
       }
     }
-
+  
+    console.log(`Payouts for ${insurance.name}:`, payouts); // Debugging line
     return payouts;
   }
-
+  
   fetchInsuranceData() {
     if (!this.portfolioId) {
       return Promise.resolve([]);
     }
-
+  
     return fetch(`/portfolios/${this.portfolioId}/insurances.json`)
       .then(response => response.json())
       .then(data => {
-        console.log('Fetched insurance data:', data);
+        console.log('Fetched insurance data:', data); // Debugging line
         return data;
       })
-      .catch(error => console.error('Error fetching insurance data:', error));
+      .catch(error => {
+        console.error('Error fetching insurance data:', error);
+        return []; // Return an empty array in case of error
+      });
   }
+  
 
   getRandomColor() {
     const letters = '0123456789ABCDEF';

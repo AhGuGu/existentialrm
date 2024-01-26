@@ -63,6 +63,6 @@ class InsurancesController < ApplicationController
     end
     # Only allow a list of trusted parameters through.
     def insurance_params
-      params.require(:insurance).permit(:name, :insurance_type, :premium, :premium_mode, :premium_tenor, :tenor, :payout, :payout_start, :payout_mode, :payout_duration, :maturity_date, :marturity_amount, :portfolio_id)
+      params.require(:insurance).permit(:name, :insurance_type, :premium, :premium_mode, :premium_tenor, :tenor, :payout_amount, :payout_start, :payout_mode, :payout_duration, :maturity_date, :marturity_amount, :portfolio_id)
     end
 end

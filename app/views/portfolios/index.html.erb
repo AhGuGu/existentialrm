@@ -1,6 +1,6 @@
 
   <% if @portfolio.present? %>
-  <div class="grid grid-cols-10 grid-rows-10 gap-3" data-controller="finance" data-portfolio-id="<%= @portfolio.id %>">
+  <div class="grid grid-cols-10 grid-rows-10 gap-3" data-controller="finance" data-finance-portfolio-id="<%= current_user.portfolio.id %>">
   <% else %>
   <div class="grid grid-cols-10 grid-rows-10 gap-3" data-controller="finance">
 <% end %>
