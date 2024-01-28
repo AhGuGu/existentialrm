@@ -5,15 +5,11 @@ export default class extends Controller {
 
   connect() {
     this.portfolioId = this.data.get("portfolio-id");
-  
     if (this.portfolioId) {
-      this.initializeChart();
+      this.fetchAndInitialize();
     } else {
-      console.log("No portfolio ID present. User might not be logged in or might not have a portfolio.");
-      // Consider adding logic to handle this case, like showing a message to the user
+      console.error("No portfolio ID present. User might not be logged in or might not have a portfolio.");
     }
-    const portfolioId = this.data.get("portfolio-id");
-    console.log("Portfolio ID:", portfolioId);
   }
 
   updateChart(event) {
@@ -23,78 +19,82 @@ export default class extends Controller {
   }
 
   syncValues(target) {
-    const targetName = target.name.split('[').pop().split(']').shift();
-    if (!targetName) {
-      console.error('Unexpected target name format:', target.name);
-      return;
-    }
-  
-    const inputTarget = this[`${targetName}InputTarget`];
-    const sliderTarget = this[`${targetName}SliderTarget`];
-  
-    if (target.type === 'range' && inputTarget) {
-      inputTarget.value = target.value;
-    } else if (target.type === 'number' && sliderTarget) {
-      sliderTarget.value = target.value;
-    }
+    const suffix = target.type === 'range' ? "Input" : "Slider";
+    const targetName = target.name.match(/\[(.*?)\]/)[1];
+    this[`${targetName}${suffix}Target`].value = target.value;
   }
 
-  initializeChart() {
+  fetchAndInitialize() {
     this.fetchInsuranceData().then(insuranceData => {
-      const ctx = this.chartTarget.getContext('2d');
-      const financialData = this.calculateChartData();
-      const insuranceDatasets = this.createInsuranceDatasets(insuranceData, financialData.length);
-
-      if (this.financeChart) {
-        this.financeChart.destroy();
-      }
-
-      this.financeChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: this.generateLabels(),
-          datasets: [
-            {
-              label: 'Financial Projection',
-              data: financialData,
-              borderColor: 'rgb(75, 192, 192)',
-              tension: 0.1
-            },
-            ...insuranceDatasets
-          ]
-        },
-        options: this.chartOptions()
-      });
+      this.insuranceData = insuranceData;
+      this.initializeChart();
     });
   }
 
+  initializeChart() {
+    const ctx = this.chartTarget.getContext('2d');
+    const financialData = this.calculateChartData();
+    const insuranceDatasets = this.createInsuranceDatasets(this.insuranceData, financialData.length);
+
+    this.financeChart?.destroy();
+    this.financeChart = new Chart(ctx, this.chartConfig(financialData, insuranceDatasets));
+  }
+
+  chartConfig(financialData, insuranceDatasets) {
+    return {
+      type: 'line',
+      data: {
+        labels: this.generateLabels(),
+        datasets: [{ label: 'Financial Projection', data: financialData, borderColor: 'rgb(75, 192, 192)', tension: 0.1 }, ...insuranceDatasets]
+      },
+      options: this.chartOptions()
+    };
+  }
+
   generateLabels() {
-    const years = parseInt(this.number_of_yearsInputTarget.value);
-    return Array.from({ length: years }, (_, i) => `Year ${i + 1}`);
+    return Array.from({ length: parseInt(this.number_of_yearsInputTarget.value) }, (_, i) => `Year ${i + 1}`);
   }
 
-  calculateChartData() {
-    const years = parseInt(this.number_of_yearsInputTarget.value);
-    const income = parseFloat(this.incomeInputTarget.value);
-    const baseExpenses = parseFloat(this.expensesInputTarget.value);
-    const savings = parseFloat(this.savingsInputTarget.value);
-    const inflationRate = parseFloat(this.inflationInputTarget.value) / 100;
+calculateChartData() {
+  const years = parseInt(this.number_of_yearsInputTarget.value);
+  const income = parseFloat(this.incomeInputTarget.value);
+  const baseExpenses = parseFloat(this.expensesInputTarget.value);
+  const savings = parseFloat(this.savingsInputTarget.value);
+  const inflationRate = parseFloat(this.inflationInputTarget.value) / 100;
 
-    let currentSavings = savings;
-    let cumulativeIncome = 0;
-    const data = [];
+  // Calculate total insurance payouts for each year
+  let insurancePayoutsPerYear = this.calculateTotalInsurancePayoutsPerYear(years);
 
-    for (let year = 1; year <= years; year++) {
-      const inflatedExpenses = baseExpenses * Math.pow(1 + inflationRate, year - 1);
-      const yearlyIncome = income - inflatedExpenses;
-      cumulativeIncome += yearlyIncome;
-      currentSavings = savings + cumulativeIncome;
+  let currentSavings = savings;
+  const data = [currentSavings]; // Initialize with initial savings at Year 0
 
-      data.push(currentSavings);
-    }
+  for (let year = 1; year <= years; year++) {
+    // Apply inflation to expenses starting from Year 1
+    const inflatedExpenses = baseExpenses * Math.pow(1 + inflationRate, year - 1);
+    const yearlyIncome = income - inflatedExpenses + insurancePayoutsPerYear[year - 1]; // Include insurance payouts
+    currentSavings += yearlyIncome; // Update current savings based on net income
 
-    return data;
+    data.push(currentSavings);
   }
+
+  return data;
+}
+
+  
+  
+  calculateTotalInsurancePayoutsPerYear(years) {
+    let payoutsPerYear = new Array(years).fill(0);
+  
+    this.insuranceData.forEach(insurance => {
+      const insurancePayouts = this.calculateInsurancePayoutsOverTime(insurance, years);
+      for (let year = 0; year < years; year++) {
+        payoutsPerYear[year] += insurancePayouts[year];
+      }
+    });
+  
+    return payoutsPerYear;
+  }
+
 
   createInsuranceDatasets(insurances, years) {
     return insurances.map(insurance => ({
@@ -109,47 +109,43 @@ export default class extends Controller {
   calculateInsurancePayoutsOverTime(insurance, years) {
     let payouts = new Array(years).fill(0);
   
-    // Convert payout_start from date to year offset if needed
-    const payoutStartYear = insurance.payout_start ? new Date(insurance.payout_start).getFullYear() : new Date().getFullYear() + (insurance.premium_tenor || 0);
+    // Assuming 'payout_start' is a Date object or a date string that can be parsed into a Date object
+    const payoutStartYear = insurance.payout_start ? new Date(insurance.payout_start).getFullYear() : 0;
     const currentYear = new Date().getFullYear();
-    const payoutStartOffset = payoutStartYear - currentYear;
+    const payoutStartOffset = payoutStartYear - currentYear; // Calculate the offset from the current year
   
-    for (let year = 1; year <= years; year++) {
-      // Check if the current year is within the payout period
-      if (year >= payoutStartOffset && year < payoutStartOffset + insurance.payout_duration) {
-        payouts[year - 1] = insurance.payout_amount;
+    for (let year = 0; year < years; year++) {
+      if (year >= payoutStartOffset && year < (payoutStartOffset + insurance.payout_duration)) {
+        // Start adding 'payout_amount' from 'payout_start' year onwards, for the duration of 'payout_duration'
+        payouts[year] = insurance.payout_amount;
       }
+      // Before 'payout_start' and after 'payout_duration', payouts remain 0
     }
   
-    console.log(`Payouts for ${insurance.name}:`, payouts); // Debugging line
     return payouts;
   }
   
-  fetchInsuranceData() {
-    if (!this.portfolioId) {
-      return Promise.resolve([]);
-    }
+  // Helper function to calculate the offset of a given date from the current year
+  calculateYearOffset(date) {
+    if (!date) return 0; // If no date is provided, assume the start offset is 0
+    const startYear = new Date(date).getFullYear();
+    const currentYear = new Date().getFullYear();
+    return startYear - currentYear;
+  }
   
+  fetchInsuranceData() {
+    if (!this.portfolioId) return Promise.resolve([]);
+
     return fetch(`/portfolios/${this.portfolioId}/insurances.json`)
       .then(response => response.json())
-      .then(data => {
-        console.log('Fetched insurance data:', data); // Debugging line
-        return data;
-      })
       .catch(error => {
         console.error('Error fetching insurance data:', error);
-        return []; // Return an empty array in case of error
+        return [];
       });
   }
   
-
   getRandomColor() {
-    const letters = '0123456789ABCDEF';
-    let color = '#';
-    for (let i = 0; i < 6; i++) {
-      color += letters[Math.floor(Math.random() * 16)];
-    }
-    return color;
+    return `#${Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0')}`;
   }
 
   chartOptions() {
