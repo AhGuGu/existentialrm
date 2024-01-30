@@ -6,9 +6,11 @@ class PortfoliosController < ApplicationController
     if user_signed_in? && current_user.portfolio
       @portfolio = current_user.portfolio
     else
-      
+      # Initialize a new portfolio with default values
+      @portfolio = Portfolio.new(savings: 0, income: 0, expenses: 0, number_of_years: 1, inflation: 0)
     end
   end
+  
   # GET /portfolio
   # This action shows the user's portfolio
   def show

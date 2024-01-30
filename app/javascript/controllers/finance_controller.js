@@ -5,10 +5,19 @@ export default class extends Controller {
 
   connect() {
     this.portfolioId = this.data.get("portfolio-id");
+    this.fetchAndInitialize();
+  }
+  
+  fetchAndInitialize() {
     if (this.portfolioId) {
-      this.fetchAndInitialize();
+      this.fetchInsuranceData().then(insuranceData => {
+        this.insuranceData = insuranceData;
+        this.initializeChart();
+      });
     } else {
-      console.error("No portfolio ID present. User might not be logged in or might not have a portfolio.");
+      // Initialize the chart with default data if there's no portfolio ID
+      this.insuranceData = this.getDefaultInsuranceData(); // Implement this method to return default data
+      this.initializeChart();
     }
   }
 
