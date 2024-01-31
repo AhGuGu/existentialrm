@@ -3,7 +3,7 @@ class PortfoliosController < ApplicationController
   before_action :set_portfolio, only: [:show, :edit, :update]
 
   def index
-    if user_signed_in? && current_user.portfolio
+    if user_signed_in?
       @portfolio = current_user.portfolio
     else
       # Initialize a new portfolio with default values
