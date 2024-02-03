@@ -28,10 +28,33 @@ export default class extends Controller {
   }
 
   syncValues(target) {
-    const suffix = target.type === 'range' ? "Input" : "Slider";
-    const targetName = target.name.match(/\[(.*?)\]/)[1];
-    this[`${targetName}${suffix}Target`].value = target.value;
+    if (target && target.name) {
+      // Attempt to extract the name within brackets
+      const match = target.name.match(/\[(.*?)\]/);
+      let targetName;
+  
+      if (match) {
+        // If the pattern matches, use the name within brackets
+        targetName = match[1];
+      } else {
+        // If no match, use the entire name attribute
+        targetName = target.name;
+      }
+  
+      // Determine the suffix based on the target type
+      const suffix = target.type === 'range' ? "Input" : "Slider";
+  
+      // Update the corresponding target's value
+      if (this[`${targetName}${suffix}Target`]) {
+        this[`${targetName}${suffix}Target`].value = target.value;
+      } else {
+        console.error(`No target found for ${targetName}${suffix}`);
+      }
+    } else {
+      console.error('Target or target name is undefined');
+    }
   }
+  
 
   fetchAndInitialize() {
     this.fetchInsuranceData().then(insuranceData => {
@@ -89,20 +112,22 @@ calculateChartData() {
   return data;
 }
 
-  
-  
-  calculateTotalInsurancePayoutsPerYear(years) {
-    let payoutsPerYear = new Array(years).fill(0);
-  
-    this.insuranceData.forEach(insurance => {
-      const insurancePayouts = this.calculateInsurancePayoutsOverTime(insurance, years);
-      for (let year = 0; year < years; year++) {
-        payoutsPerYear[year] += insurancePayouts[year];
-      }
-    });
-  
-    return payoutsPerYear;
-  }
+calculateTotalInsurancePayoutsPerYear(years) {
+  // Ensure 'years' is a positive integer
+  let validYears = Math.max(parseInt(years) || 0, 1); // Default to 1 if 'years' is not a positive integer
+
+  let payoutsPerYear = new Array(validYears).fill(0);
+
+  this.insuranceData.forEach(insurance => {
+    const insurancePayouts = this.calculateInsurancePayoutsOverTime(insurance, validYears);
+    for (let year = 0; year < validYears; year++) {
+      payoutsPerYear[year] += insurancePayouts[year];
+    }
+  });
+
+  return payoutsPerYear;
+}
+
 
 
   createInsuranceDatasets(insurances, years) {

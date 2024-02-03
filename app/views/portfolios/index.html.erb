@@ -46,18 +46,22 @@
     <canvas data-finance-target="chart"></canvas>
   </div>
 
-<div class="col-start-1 col-end-3 row-start-4 row-end-5 object-contain p-1">
+  <div class="col-start-1 col-end-3 row-start-4 row-end-5 object-contain p-1">
   <% if user_signed_in? %>
-    <p><%= link_to 'Insurance Policies', portfolio_insurances_path(@portfolio), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %></p><br>
-    <p><%= link_to 'Add Insurance', new_portfolio_insurance_path(@portfolio), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %></p>
+    <% if @portfolio.present? %>
+      <p><%= link_to 'Insurance Policies', portfolio_insurances_path(@portfolio), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %></p><br>
+      <p><%= link_to 'Add Insurance', new_portfolio_insurance_path(@portfolio), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %></p>
+    <% else %>
+      <p>You need to create a portfolio first.</p>
+    <% end %>
   <% else %>
-    <p>You need to create a portfolio first.</p>
+    <p>Please sign in to manage your portfolio.</p>
   <% end %>
 </div>
 
 
   <div class="col-start-3 col-end-11 row-start-4 row-end-5 flex flex-row text-sm">
-    <% if @portfolio.insurances.any? %>
+  <% if user_signed_in? && @portfolio.present? %>
       <% @portfolio.insurances.each do |insurance| %>
         <div class="w-1/6 h-32 bg-gray-700 rounded-md p-2 m-2">
           <p><%= insurance.name %></p><br>

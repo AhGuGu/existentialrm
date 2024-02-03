@@ -4,7 +4,7 @@ class User < ApplicationRecord
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
   validate :only_one_admin
-has_one :portfolio
+  has_one :portfolio, dependent: :destroy
 
 private
 
