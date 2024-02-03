@@ -13,6 +13,7 @@ class CreateUnitTrusts < ActiveRecord::Migration[7.1]
       t.date :end_date
       t.integer :end_price
       t.integer :end_amount
+      t.string :remarks
       t.references :portfolio, null: false, foreign_key: true
 
       t.timestamps

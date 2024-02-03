@@ -19,6 +19,7 @@ class CreateStructuredNotes < ActiveRecord::Migration[7.1]
       t.decimal :knock_in
       t.decimal :put_strike
       t.decimal :knock_out_step_down
+      t.string :remarks
       t.references :portfolio, null: false, foreign_key: true
 
       t.timestamps

@@ -12,6 +12,7 @@ class CreateBonds < ActiveRecord::Migration[7.1]
       t.decimal :callable_coupon
       t.date :mautirty_date
       t.decimal :end_price
+      t.string :remarks
       t.references :portfolio, null: false, foreign_key: true
 
       t.timestamps
