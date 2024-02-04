@@ -2,16 +2,22 @@ import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
   static targets = ["chart", "incomeSlider", "incomeInput", "expensesSlider", "expensesInput", "savingsSlider", "savingsInput", "number_of_yearsSlider", "number_of_yearsInput", "inflationSlider", "inflationInput"];
+  static values = { insuranceIncluded: Array }
 
   connect() {
     this.portfolioId = this.data.get("portfolio-id");
+    this.insuranceIncludedValue = []; // Initialize with all insurances included
     this.fetchAndInitialize();
   }
-  
+
   fetchAndInitialize() {
     if (this.portfolioId) {
       this.fetchInsuranceData().then(insuranceData => {
         this.insuranceData = insuranceData;
+        // Initialize all insurances as included on first load
+        if (!this.hasInsuranceIncludedValue) {
+          this.insuranceIncludedValue = this.insuranceData.map(insurance => insurance.id);
+        }
         this.initializeChart();
       });
     } else {
@@ -19,6 +25,30 @@ export default class extends Controller {
       this.insuranceData = this.getDefaultInsuranceData(); // Implement this method to return default data
       this.initializeChart();
     }
+  }
+
+  toggleInsurance(event) {
+    const insuranceId = parseInt(event.target.dataset.insuranceId);
+    // Dispatch a custom event with the insuranceId
+    const customEvent = new CustomEvent('toggle-insurance', { detail: { insuranceId } });
+    window.dispatchEvent(customEvent);
+  }
+  // Existing methods...
+
+  calculateTotalInsurancePayoutsPerYear(years) {
+    let payoutsPerYear = new Array(years + 1).fill(0); // Include Year 0
+
+    this.insuranceData.forEach(insurance => {
+      // Skip excluded insurances
+      if (!this.insuranceIncludedValue.includes(insurance.id)) return;
+
+      const insurancePayouts = this.calculateInsurancePayoutsOverTime(insurance, years + 1); // Include Year 0
+      for (let year = 0; year <= years; year++) {
+        payoutsPerYear[year] += insurancePayouts[year];
+      }
+    });
+
+    return payoutsPerYear;
   }
 
   updateChart(event) {
@@ -84,33 +114,37 @@ export default class extends Controller {
   }
 
   generateLabels() {
-    return Array.from({ length: parseInt(this.number_of_yearsInputTarget.value) }, (_, i) => `Year ${i + 1}`);
+    // Start from 0 to include Year 0 in the labels
+    return Array.from({ length: parseInt(this.number_of_yearsInputTarget.value) + 1 }, (_, i) => `Year ${i}`);
   }
+  
 
-calculateChartData() {
-  const years = parseInt(this.number_of_yearsInputTarget.value);
-  const income = parseFloat(this.incomeInputTarget.value);
-  const baseExpenses = parseFloat(this.expensesInputTarget.value);
-  const savings = parseFloat(this.savingsInputTarget.value);
-  const inflationRate = parseFloat(this.inflationInputTarget.value) / 100;
-
-  // Calculate total insurance payouts for each year
-  let insurancePayoutsPerYear = this.calculateTotalInsurancePayoutsPerYear(years);
-
-  let currentSavings = savings;
-  const data = [currentSavings]; // Initialize with initial savings at Year 0
-
-  for (let year = 1; year <= years; year++) {
-    // Apply inflation to expenses starting from Year 1
-    const inflatedExpenses = baseExpenses * Math.pow(1 + inflationRate, year - 1);
-    const yearlyIncome = income - inflatedExpenses + insurancePayoutsPerYear[year - 1]; // Include insurance payouts
-    currentSavings += yearlyIncome; // Update current savings based on net income
-
-    data.push(currentSavings);
+  calculateChartData() {
+    const years = parseInt(this.number_of_yearsInputTarget.value);
+    const income = parseFloat(this.incomeInputTarget.value);
+    const baseExpenses = parseFloat(this.expensesInputTarget.value);
+    const savings = parseFloat(this.savingsInputTarget.value);
+    const inflationRate = parseFloat(this.inflationInputTarget.value) / 100;
+  
+    // Calculate total insurance payouts for each year
+    let insurancePayoutsPerYear = this.calculateTotalInsurancePayoutsPerYear(years + 1); // Include Year 0
+  
+    let currentSavings = savings;
+    const data = [currentSavings]; // Initialize with initial savings for Year 0
+  
+    for (let year = 0; year <= years; year++) {
+      // Apply inflation to expenses starting from Year 1
+      // The 'year - 1' ensures that in Year 1, inflation is applied once
+      const inflatedExpenses = baseExpenses * Math.pow(1 + inflationRate, year - 1);
+      // Calculate net income for the year, including insurance payouts
+      const netIncome = income - inflatedExpenses + insurancePayoutsPerYear[year]; // Use 'year' as index since payouts include Year 0
+      currentSavings += netIncome; // Update current savings
+      data.push(currentSavings); // Add to data for chart
+    }
+  
+    return data;
   }
-
-  return data;
-}
+  
 
 calculateTotalInsurancePayoutsPerYear(years) {
   // Ensure 'years' is a positive integer

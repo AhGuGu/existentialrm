@@ -70,6 +70,7 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
     t.decimal "callable_coupon"
     t.date "mautirty_date"
     t.decimal "end_price"
+    t.string "remarks"
     t.bigint "portfolio_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -89,6 +90,7 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
     t.integer "payout_duration"
     t.date "maturity_date"
     t.integer "marturity_amount"
+    t.string "remarks"
     t.bigint "portfolio_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -126,6 +128,7 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
     t.decimal "knock_in"
     t.decimal "put_strike"
     t.decimal "knock_out_step_down"
+    t.string "remarks"
     t.bigint "portfolio_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -145,6 +148,7 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
     t.date "end_date"
     t.integer "end_price"
     t.integer "end_amount"
+    t.string "remarks"
     t.bigint "portfolio_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
