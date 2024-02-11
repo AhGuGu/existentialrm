@@ -64,7 +64,6 @@
         <p><%= insurance.name %></p><br>
         <p>Payout - <%= insurance.payout_amount %></p><br>
         <p>Payout Tenor - <%= insurance.payout_duration %></p><br>
-        <button data-action="click->finance#toggleInsurance" data-insurance-id="<%= insurance.id %>">Toggle Payout</button>
         </div>
       <% end %>
     <% else %>

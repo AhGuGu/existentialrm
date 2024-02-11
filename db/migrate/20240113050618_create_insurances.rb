@@ -12,7 +12,7 @@ class CreateInsurances < ActiveRecord::Migration[7.1]
       t.string :payout_mode
       t.integer :payout_duration
       t.date :maturity_date
-      t.integer :marturity_amount
+      t.integer :maturity_amount
       t.string :remarks
       t.references :portfolio, null: false, foreign_key: true
 

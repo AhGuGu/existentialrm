@@ -2,53 +2,23 @@ import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
   static targets = ["chart", "incomeSlider", "incomeInput", "expensesSlider", "expensesInput", "savingsSlider", "savingsInput", "number_of_yearsSlider", "number_of_yearsInput", "inflationSlider", "inflationInput"];
-  static values = { insuranceIncluded: Array }
 
   connect() {
     this.portfolioId = this.data.get("portfolio-id");
-    this.insuranceIncludedValue = []; // Initialize with all insurances included
     this.fetchAndInitialize();
   }
-
+  
   fetchAndInitialize() {
     if (this.portfolioId) {
       this.fetchInsuranceData().then(insuranceData => {
         this.insuranceData = insuranceData;
-        // Initialize all insurances as included on first load
-        if (!this.hasInsuranceIncludedValue) {
-          this.insuranceIncludedValue = this.insuranceData.map(insurance => insurance.id);
-        }
         this.initializeChart();
       });
     } else {
       // Initialize the chart with default data if there's no portfolio ID
-      this.insuranceData = this.getDefaultInsuranceData(); // Implement this method to return default data
+      this.insuranceData = []; // Implement this method to return default data if needed
       this.initializeChart();
     }
-  }
-
-  toggleInsurance(event) {
-    const insuranceId = parseInt(event.target.dataset.insuranceId);
-    // Dispatch a custom event with the insuranceId
-    const customEvent = new CustomEvent('toggle-insurance', { detail: { insuranceId } });
-    window.dispatchEvent(customEvent);
-  }
-  // Existing methods...
-
-  calculateTotalInsurancePayoutsPerYear(years) {
-    let payoutsPerYear = new Array(years + 1).fill(0); // Include Year 0
-
-    this.insuranceData.forEach(insurance => {
-      // Skip excluded insurances
-      if (!this.insuranceIncludedValue.includes(insurance.id)) return;
-
-      const insurancePayouts = this.calculateInsurancePayoutsOverTime(insurance, years + 1); // Include Year 0
-      for (let year = 0; year <= years; year++) {
-        payoutsPerYear[year] += insurancePayouts[year];
-      }
-    });
-
-    return payoutsPerYear;
   }
 
   updateChart(event) {
@@ -59,22 +29,10 @@ export default class extends Controller {
 
   syncValues(target) {
     if (target && target.name) {
-      // Attempt to extract the name within brackets
       const match = target.name.match(/\[(.*?)\]/);
-      let targetName;
-  
-      if (match) {
-        // If the pattern matches, use the name within brackets
-        targetName = match[1];
-      } else {
-        // If no match, use the entire name attribute
-        targetName = target.name;
-      }
-  
-      // Determine the suffix based on the target type
+      let targetName = match ? match[1] : target.name;
       const suffix = target.type === 'range' ? "Input" : "Slider";
-  
-      // Update the corresponding target's value
+      
       if (this[`${targetName}${suffix}Target`]) {
         this[`${targetName}${suffix}Target`].value = target.value;
       } else {
@@ -84,21 +42,13 @@ export default class extends Controller {
       console.error('Target or target name is undefined');
     }
   }
-  
-
-  fetchAndInitialize() {
-    this.fetchInsuranceData().then(insuranceData => {
-      this.insuranceData = insuranceData;
-      this.initializeChart();
-    });
-  }
 
   initializeChart() {
     const ctx = this.chartTarget.getContext('2d');
     const financialData = this.calculateChartData();
     const insuranceDatasets = this.createInsuranceDatasets(this.insuranceData, financialData.length);
 
-    this.financeChart?.destroy();
+    if (this.financeChart) this.financeChart.destroy(); // Destroy the existing chart before creating a new one
     this.financeChart = new Chart(ctx, this.chartConfig(financialData, insuranceDatasets));
   }
 
@@ -114,7 +64,6 @@ export default class extends Controller {
   }
 
   generateLabels() {
-    // Start from 0 to include Year 0 in the labels
     return Array.from({ length: parseInt(this.number_of_yearsInputTarget.value) + 1 }, (_, i) => `Year ${i}`);
   }
   

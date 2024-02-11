@@ -89,7 +89,7 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
     t.string "payout_mode"
     t.integer "payout_duration"
     t.date "maturity_date"
-    t.integer "marturity_amount"
+    t.integer "maturity_amount"
     t.string "remarks"
     t.bigint "portfolio_id", null: false
     t.datetime "created_at", null: false

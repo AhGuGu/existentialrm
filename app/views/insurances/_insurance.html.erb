@@ -1,62 +1,64 @@
 <div id="<%= dom_id insurance %>">
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Name:</strong>
-    <%= insurance.name %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Type:</strong>
-    <%= insurance.insurance_type %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Premium mode:</strong>
-    <%= insurance.premium_mode %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Premium tenor:</strong>
-    <%= insurance.premium_tenor %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Tenor:</strong>
-    <%= insurance.tenor %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Payout amount:</strong>
-    <%= insurance.payout_amount %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Payout mode:</strong>
-    <%= insurance.payout_mode %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Payout duration:</strong>
-    <%= insurance.payout_duration %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Maturity date:</strong>
-    <%= insurance.maturity_date %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Marturity amount:</strong>
-    <%= insurance.marturity_amount %>
-  </p>
-
-  <p class="my-5">
-    <strong class="block font-medium mb-1">Remarks:</strong>
-    <%= insurance.remarks %>
-  </p>
-
+  <div class="p-4 lg:w-1/4 sm:w-1/2 w-full">
+    <h2 class="font-medium title-font tracking-widest text-white mb-4 text-sm text-center sm:text-left">Name:</h2>
+    <nav class="flex flex-col sm:items-start sm:text-left text-center items-center -mb-1 space-y-2">
+        <a>
+          <span class="bg-gray-800 text-blue-400 justify-center">Name</span>
+          <span class="px-3"><%= insurance.name %></span>
+        </a>
+        <a>
+        <span class="bg-gray-800 text-blue-400 justify-center">Type</span>
+        <span class="px-3"><%= insurance.insurance_type %></span>
+      </a>
+      <a>
+      <span class="bg-gray-800 text-blue-400 justify-center">Premium</span>
+      <span class="px-3"><%= insurance.premium %></span>
+    </a>
+    <a>
+    <span class="bg-gray-800 text-blue-400 justify-center">Premium Mode</span>
+    <span class="px-3"><%= insurance.premium_mode %></span>
+  </a>
+  <a>
+  <span class="bg-gray-800 text-blue-400 justify-center">Premium Tenor</span>
+  <span class="px-3"><%= insurance.premium_tenor %></span>
+</a>
+<a>
+<span class="bg-gray-800 text-blue-400 justify-center">Policy Tenor</span>
+<span class="px-3"><%= insurance.tenor %></span>
+</a>
+<a>
+<span class="bg-gray-800 text-blue-400 justify-center">Payout Amount</span>
+<span class="px-3"><%= insurance.payout_amount %></span>
+</a>
+<a>
+<span class="bg-gray-800 text-blue-400 justify-center">Payout Start</span>
+<span class="px-3"><%= insurance.payout_start %></span>
+</a>
+<a>
+<span class="bg-gray-800 text-blue-400 justify-center">Payout Mode</span>
+<span class="px-3"><%= insurance.payout_mode %></span>
+</a>
+<a>
+<span class="bg-gray-800 text-blue-400 justify-center">Payout Duration</span>
+<span class="px-3"><%= insurance.payout_duration %></span>
+</a>
+<a>
+<span class="bg-gray-800 text-blue-400 justify-center">Maturity Date</span>
+<span class="px-3"><%= insurance.maturity_date %></span>
+</a>
+<a>
+<span class="bg-gray-800 text-blue-400 justify-center">Maturity Amount</span>
+<span class="px-3"><%= insurance.maturity_amount %></span>
+</a>
+<a>
+<span class="bg-gray-800 text-blue-400 justify-center">Remarks</span>
+<span class="px-3"><%= insurance.remarks %></span>
+</a>
+        
+        
   <% if action_name != "show" %>
-    <%= link_to "Show this insurance", portfolio_insurance_path(@portfolio, insurance), class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
-    <%= link_to "Edit this insurance", edit_portfolio_insurance_path(@portfolio, insurance), class: "rounded-lg py-3 ml-2 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Show this insurance", portfolio_insurance_path(@portfolio, insurance), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+    <%= link_to "Edit this insurance", edit_portfolio_insurance_path(@portfolio, insurance), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
     <hr class="mt-6">
   <% end %>
 </div>
