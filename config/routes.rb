@@ -3,6 +3,7 @@ Rails.application.routes.draw do
   resources :blogs
   resources :portfolios, only: [:index, :new, :create, :edit, :update] do
     resources :insurances
+    resources :structured_notes
   end
   
  

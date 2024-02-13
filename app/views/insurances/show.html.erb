@@ -6,11 +6,11 @@
     <div class="min-w-full">
     <%= render @insurance %>
  
-    <%= link_to "Edit this insurance", edit_portfolio_insurance_path(@portfolio, @insurance), class: "mt-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
-    <div class="inline-block ml-2">
-      <%= button_to "Destroy this insurance", portfolio_insurance_path(@portfolio, @insurance), method: :delete, class: "mt-2 rounded-lg py-3 px-5 bg-gray-100 font-medium" %>
+    <%= link_to "Edit this insurance", edit_portfolio_insurance_path(@portfolio, @insurance), class: "rounded-md bg-green-600 px-3 py-3 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 m-1" %>
+    <div class="inline-block">
+      <%= button_to "Destroy this insurance", portfolio_insurance_path(@portfolio, @insurance), method: :delete, class: "rounded-md bg-green-600 px-3 py-3 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 m-1" %>
     </div>
-    <%= link_to "Back to insurances", portfolio_insurances_path, class: "ml-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Back to insurances", portfolio_insurances_path, class: "rounded-md bg-green-600 px-3 py-3 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 m-1" %>
   </div>
 </div>
 </div>

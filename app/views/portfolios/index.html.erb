@@ -61,7 +61,7 @@
   <% if user_signed_in? && @portfolio.present? %>
     <% @portfolio.insurances.each do |insurance| %>
       <div class="w-1/6 h-32 bg-gray-700 rounded-md p-2 m-2" data-controller="finance" data-finance-insurance-id-value="<%= insurance.id %>">
-        <p><%= insurance.name %></p><br>
+        <p class="text-blue-400"><%= insurance.name %></p><br>
         <p>Payout - <%= insurance.payout_amount %></p><br>
         <p>Payout Tenor - <%= insurance.payout_duration %></p><br>
         </div>
