@@ -39,16 +39,25 @@ export default class extends Controller {
 
   generatePriceInputs(tenor) {
     this.priceInputsTarget.innerHTML = ''; // Clear existing inputs
+    const container = document.createElement('div');
+    container.className = 'flex flex-wrap justify-start items-center'; // Tailwind classes for the container
+  
     for (let month = 1; month <= tenor; month++) {
       for (let stock = 1; stock <= 4; stock++) {
         const input = document.createElement('input');
         input.type = 'number';
-        input.placeholder = `Month ${month}, Underlying ${stock} Price`;
+        input.placeholder = `M${month}, U${stock} Price`;
+        // Tailwind classes for input styling
+        input.className = 'input bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 mr-2 mb-2';
         input.addEventListener('input', (event) => this.updateStockPrice(event, month, stock));
-        this.priceInputsTarget.appendChild(input);
+  
+        container.appendChild(input); // Add input to the container
       }
     }
+  
+    this.priceInputsTarget.appendChild(container); // Add the container to the target div
   }
+  
 
   updateStockPrice(event, month, stock) {
     const price = parseFloat(event.target.value || 0);
