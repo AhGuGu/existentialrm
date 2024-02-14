@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 
 
 export default class extends Controller {
-  static targets = ["chart", "tenor", "capital", "underlying1StartPrice", "underlying2StartPrice", "underlying3StartPrice", "underlying4StartPrice", "priceInputs"];
+  static targets = ["chart", "tenor", "capital", "underlying1StartPrice", "underlying2StartPrice", "underlying3StartPrice", "underlying4StartPrice", "priceInputs", "payoutPercentage", "monthlyPayoutDisplay"];
 
   connect() {
     this.initializeChart();
@@ -19,6 +19,14 @@ export default class extends Controller {
       },
       options: {}
     });
+  }
+
+    calculateMonthlyPayout() {
+    const capital = parseFloat(this.capitalTarget.value || 0);
+    const annualPayoutPercentage = parseFloat(this.payoutPercentageTarget.value || 0);
+    const monthlyPayout = (capital * annualPayoutPercentage / 100) / 12;
+
+    this.monthlyPayoutDisplayTarget.textContent = `Monthly Payout: $${monthlyPayout.toFixed(2)}`;
   }
 
   tenorValueChanged() {
