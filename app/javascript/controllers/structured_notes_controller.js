@@ -52,10 +52,14 @@ export default class extends Controller {
   
     for (let month = 1; month <= tenor; month++) {
       for (let stock = 1; stock <= 4; stock++) {
+        const inputId = `stock-price-${month}-${stock}`; // Unique ID for each input
+        const existingValue = this.chart.data.datasets[stock - 1].data[month - 1] || ''; // Retrieve existing value if present
+  
         const input = document.createElement('input');
         input.type = 'number';
+        input.id = inputId;
+        input.value = existingValue; // Set the existing value if available
         input.placeholder = `M${month}, U${stock} Price`;
-        // Tailwind classes for input styling
         input.className = 'input bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 mr-2 mb-2';
         input.addEventListener('input', (event) => this.updateStockPrice(event, month, stock));
   
@@ -66,6 +70,7 @@ export default class extends Controller {
     this.priceInputsTarget.appendChild(container); // Add the container to the target div
   }
   
+  
 
   updateStockPrice(event, month, stock) {
     const price = parseFloat(event.target.value || 0);
@@ -74,7 +79,7 @@ export default class extends Controller {
   }
 
   updateChartLabels(tenor) {
-    this.chart.data.labels = Array.from({ length: tenor }, (_, i) => `Month ${i + 1}`);
+    this.chart.data.labels = Array.from({ length: tenor }, (_, i) => `Month ${i}`);
   }
 
   updateChart() {
