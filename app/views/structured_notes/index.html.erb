@@ -18,17 +18,25 @@
     <%= render @structured_notes %>
   </div>
 </div>
-<div data-controller="structured-notes">
-<input type="number" data-action="input->structured-notes#tenorValueChanged" data-structured-notes-target="tenor" placeholder="Tenor (start from 0)" value="0" class="input bg-gray-50 border border-gray-300 rounded-lg p-2.5 m-2" />
-  <input type="number" data-structured-notes-target="capital" placeholder="Capital" />
+<div class="container" data-controller="structured-notes">
+        <p>Tenor</p>
+        <input type="number" data-action="input->structured-notes#tenorValueChanged" data-structured-notes-target="tenor" placeholder="Tenor (months)" class="input" />
+        <p>Put Strike</p>
+        <input type="number" data-action="input->structured-notes#calculateOutcome" data-structured-notes-target="putStrikePercentage" placeholder="Put Strike Price (%)" class="input" />
 
-  <input type="number" data-structured-notes-target="underlying1StartPrice" placeholder="Underlying 1 Start Price" />
-  <input type="number" data-structured-notes-target="underlying2StartPrice" placeholder="Underlying 2 Start Price" />
-  <input type="number" data-structured-notes-target="underlying3StartPrice" placeholder="Underlying 3 Start Price" />
-  <input type="number" data-structured-notes-target="underlying4StartPrice" placeholder="Underlying 4 Start Price" />
+        <input type="number" data-action="input->structured-notes#calculateOutcome" data-structured-notes-target="putStrikePercentage" placeholder="Put Strike Price (%)" class="input" />
 
-  <div data-structured-notes-target="priceInputs"></div>
+        <!-- Outcome Display -->
+        <div data-structured-notes-target="outcomeDisplay" class="outcome-display"></div>
+        
+        <!-- Price Inputs Container -->
+        <div data-structured-notes-target="priceInputs"></div>
+        
+        <!-- Monthly Payout Display -->
+        <div data-structured-notes-target="monthlyPayoutDisplay" class="payout-display"></div>
 
-  <canvas data-structured-notes-target="chart"></canvas>
-</div>
+       
+        <canvas data-structured-notes-target="chart"></canvas>
+    </div>
+
 
