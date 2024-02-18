@@ -34,6 +34,7 @@ export default class extends Controller {
   }
 
   calculateOutcome() {
+    console.log("Calculating outcome...")
     const tenor = parseInt(this.tenorTarget.value || 1);
     const capital = parseFloat(this.capitalTarget.value || 0);
     const putStrikePercentage = parseFloat(this.putStrikePercentageTarget.value || 0) / 100;
@@ -66,7 +67,7 @@ export default class extends Controller {
 
   generatePriceInputs(tenor) {
     this.priceInputsTarget.innerHTML = '';
-    for (let month = 1; month <= tenor; month++) {
+    for (let month = 0; month <= tenor; month++) { // Start from month 0 for initial prices
       const monthDiv = document.createElement('div'); // Create a div for each month
       monthDiv.className = 'flex flex-wrap -mx-2'; // Tailwind classes for flex layout and spacing
   
@@ -76,7 +77,9 @@ export default class extends Controller {
   
         const input = document.createElement('input');
         input.type = 'number';
-        input.placeholder = `M${month}, U${stock} Price`;
+        // Use specific labels for month zero prices
+        const placeholder = month === 0 ? `underlying${stock}_start_price` : `M${month}, U${stock} Price`;
+        input.placeholder = placeholder;
   
         // Tailwind utility classes for a minimalist design
         input.className = 'appearance-none block w-full bg-gray-100 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500';
@@ -92,7 +95,8 @@ export default class extends Controller {
       this.priceInputsTarget.appendChild(monthDiv); // Add the month div to the priceInputs container
     }
   }
-
+  
+  
 
   updateStockPrice(event) {
     const month = event.target.dataset.month;

@@ -8,22 +8,14 @@
     <%= link_to "New structured note", new_portfolio_structured_note_path, class: "rounded-lg py-3 px-5 bg-blue-600 text-white block font-medium" %>
   </div>
 
-  <div data-controller="structured-notes">
-  <input type="number" data-structured-notes-target="capital" placeholder="Capital" class="input bg-gray-50 border border-gray-300 rounded-lg p-2.5 m-2" data-action="input->structured-notes#calculateMonthlyPayout" />
-  <input type="number" data-structured-notes-target="payoutPercentage" placeholder="Annual Payout Percentage" class="input bg-gray-50 border border-gray-300 rounded-lg p-2.5 m-2" data-action="input->structured-notes#calculateMonthlyPayout" />
-  <div data-structured-notes-target="monthlyPayoutDisplay" class="payout-display p-2 m-2 bg-blue-100 text-blue-800 rounded-lg"></div>
-</div>
-
-  <div id="structured-notes" class="min-w-full">
-    <%= render @structured_notes %>
-  </div>
-</div>
+ 
 <div class="container" data-controller="structured-notes">
+<input type="number" data-structured-notes-target="capital" placeholder="Capital" class="input bg-gray-50 border border-gray-300 rounded-lg p-2.5 m-2" data-action="input->structured-notes#calculateMonthlyPayout" />
+<input type="number" data-structured-notes-target="payoutPercentage" placeholder="Annual Payout Percentage" class="input bg-gray-50 border border-gray-300 rounded-lg p-2.5 m-2" data-action="input->structured-notes#calculateMonthlyPayout" />
+<div data-structured-notes-target="monthlyPayoutDisplay" class="payout-display p-2 m-2 bg-blue-100 text-blue-800 rounded-lg"></div>
         <p>Tenor</p>
         <input type="number" data-action="input->structured-notes#tenorValueChanged" data-structured-notes-target="tenor" placeholder="Tenor (months)" class="input" />
         <p>Put Strike</p>
-        <input type="number" data-action="input->structured-notes#calculateOutcome" data-structured-notes-target="putStrikePercentage" placeholder="Put Strike Price (%)" class="input" />
-
         <input type="number" data-action="input->structured-notes#calculateOutcome" data-structured-notes-target="putStrikePercentage" placeholder="Put Strike Price (%)" class="input" />
 
         <!-- Outcome Display -->
