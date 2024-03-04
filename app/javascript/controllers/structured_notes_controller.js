@@ -70,7 +70,7 @@ export default class extends Controller {
     this.priceInputsTarget.innerHTML = '';
     for (let month = 0; month <= tenor; month++) {
       const monthDiv = document.createElement('div');
-      monthDiv.className = 'flex flex-wrap -mx-2';
+      monthDiv.className = 'flex flex-wrap';
 
       for (let stock = 1; stock <= 4; stock++) {
         const inputContainer = document.createElement('div');
