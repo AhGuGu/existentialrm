@@ -74,12 +74,12 @@ export default class extends Controller {
 
       for (let stock = 1; stock <= 4; stock++) {
         const inputContainer = document.createElement('div');
-        inputContainer.className = 'p-2 w-full md:w-1/4';
+        inputContainer.className = 'py-2 px-1 w-full md:w-1/4';
 
         const input = document.createElement('input');
         input.type = 'number';
         input.placeholder = month === 0 ? `Underlying ${stock} Start Price` : `Month ${month}, Underlying ${stock} Price`;
-        input.className = 'appearance-none block w-full bg-gray-100 text-gray-700 border border-gray-200 rounded py-3 px-4 leading-tight focus:outline-none focus:bg-white focus:border-gray-500';
+        input.className = 'appearance-none block w-full bg-gray-100 text-gray-700 border border-gray-200 rounded py-1 px-2 leading-tight focus:outline-none focus:bg-white focus:border-gray-500';
         input.dataset.month = month;
         input.dataset.stock = stock;
         input.addEventListener('input', event => this.updateStockPrice(event));
