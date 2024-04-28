@@ -1,29 +1,28 @@
 <div class="w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
-  <% end %>
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Structured notes</h1>
-    <%= link_to "New structured note", new_portfolio_structured_note_path, class: "rounded-lg py-3 px-5 bg-blue-600 text-white block font-medium" %>
-  </div>
+
+  <div class="container grid grid-cols-10 grid-rows-10 gap-2" data-controller="structured-notes">
  
-  <div class="container grid grid-cols-10 grid-rows-10 col-start-1 col-end-4 row-start-1 row-end-10 max-h-screen" data-controller="structured-notes">
-    <div class="col-start-1 col-end-4 row-start-1 row-end-2">
-      <input type="number" data-structured-notes-target="capital" placeholder="Capital" class="input bg-gray-50 border border-gray-300 rounded-lg p-2.5 m-2" data-action="input->structured-notes#calculateMonthlyPayout">
-      <input type="number" data-structured-notes-target="payoutPercentage" placeholder="Annual Payout Percentage" class="input bg-gray-50 border border-gray-300 rounded-lg p-2.5 m-2" data-action="input->structured-notes#calculateMonthlyPayout">
-    </div>
-    <div data-structured-notes-target="monthlyPayoutDisplay"  class="col-start-1 col-end-4 row-start-3 row-end-6">
+    
+      <div class="col-start-1 col-end-3 row-start-1 row-end-2 text-sm">
+        <h1 class="text-xl">Structured notes</h1>
+      </div>      
+      <input type="number" data-structured-notes-target="capital" placeholder="Capital" class="col-start-1 col-end-3 row-start-2 row-end-3 text-smborder-solid rounded-lg border-1 border-gray-300 bg-transparent my-2" data-action="input->structured-notes#calculateMonthlyPayout">       
+      <input type="number" data-structured-notes-target="payoutPercentage" placeholder="Annual Payout Percentage" class="col-start-1 col-end-3 row-start-3 row-end-4 border-solid rounded-lg border-1 border-gray-300 bg-transparent" data-action="input->structured-notes#calculateMonthlyPayout">
+  
+
+    <div data-structured-notes-target="monthlyPayoutDisplay"  class="col-start-1 col-end-3 row-start-4 row-end-5 h-6"></div>
+    <div data-structured-notes-target="monthlyPayoutDisplay"  class="col-start-1 col-end-3 row-start-5 row-end-6 h-6">
       <p class="py-1">Tenor</p>
-        <input type="number" data-action="input->structured-notes#tenorValueChanged" data-structured-notes-target="tenor" placeholder="Tenor (months)" class="text-gray-700 border border-gray-200 rounded">
+      <input type="number" data-action="input->structured-notes#tenorValueChanged" data-structured-notes-target="tenor" placeholder="Tenor (months)" class="border-solid rounded-lg border-1 border-gray-300 bg-transparent">
       <p class="py-1">Put Strike</p>
-        <input type="number" data-action="input->structured-notes#calculateOutcome" data-structured-notes-target="putStrikePercentage" placeholder="Put Strike Price (%)" class="text-gray-700 border border-gray-200 rounded">
+      <input type="number" data-action="input->structured-notes#calculateOutcome" data-structured-notes-target="putStrikePercentage" placeholder="Put Strike Price (%)" class="border-solid rounded-lg border-1 border-gray-300 bg-transparent">
 
       <div data-structured-notes-target="outcomeDisplay" class="col-start-1 col-end-4"></div>
         
       <div data-structured-notes-target="priceInputs"class="col-start-1 col-end-3 row-start-5 row-end-10"></div>
     </div>
 
-    <div data-structured-notes-target="monthlyPayoutDisplay" class="col-start-4 col-end-10 row-start-1 row-end-10 p-2" style="height:100%; width:100%">
+    <div data-structured-notes-target="monthlyPayoutDisplay" class="col-start-3 col-end-11 row-start-1 row-end-4 p-3" style="height:100%; width:100%">
       <canvas data-structured-notes-target="chart"></canvas>
     </div>
   </div>
