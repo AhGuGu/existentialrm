@@ -3,7 +3,7 @@ class BondsController < ApplicationController
 
   # GET /bonds or /bonds.json
   def index
-    @bonds = Bond.all
+    @bonds = @portfolios.bonds
   end
 
   # GET /bonds/1 or /bonds/1.json
@@ -12,7 +12,7 @@ class BondsController < ApplicationController
 
   # GET /bonds/new
   def new
-    @bond = Bond.new
+    @bond = @portfolio.bonds.build
   end
 
   # GET /bonds/1/edit
@@ -21,7 +21,7 @@ class BondsController < ApplicationController
 
   # POST /bonds or /bonds.json
   def create
-    @bond = Bond.new(bond_params)
+    @bond = @portfolio.bonds.build(bond_params)
 
     respond_to do |format|
       if @bond.save
@@ -38,11 +38,9 @@ class BondsController < ApplicationController
   def update
     respond_to do |format|
       if @bond.update(bond_params)
-        format.html { redirect_to bond_url(@bond), notice: "Bond was successfully updated." }
-        format.json { render :show, status: :ok, location: @bond }
+        redirect_to [@portfolio, @insurance]
       else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @bond.errors, status: :unprocessable_entity }
+        render :edit
       end
     end
   end
@@ -59,8 +57,12 @@ class BondsController < ApplicationController
 
   private
     # Use callbacks to share common setup or constraints between actions.
+    def set_portfolio
+      @portfolio = current_user.portfolio
+    end
+
     def set_bond
-      @bond = Bond.find(params[:id])
+      @bond = @portfolio.bonds.find(params[:id])
     end
 
     # Only allow a list of trusted parameters through.

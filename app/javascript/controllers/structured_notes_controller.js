@@ -21,7 +21,7 @@ export default class extends Controller {
           { label: 'Underlying 4', borderColor: 'rgb(75, 192, 192)', tension: 0.1 }
         ]
       },
-      options: {}
+      options: this.chartOptions()
     });
     this.updateChartData(); // Initialize chart with starting prices
   }
@@ -119,5 +119,35 @@ export default class extends Controller {
     const annualPayoutPercentage = parseFloat(this.payoutPercentageTarget.value || 0);
     const monthlyPayout = (capital * annualPayoutPercentage / 100) / 12;
     this.monthlyPayoutDisplayTarget.textContent = `Monthly Payout: $${monthlyPayout.toFixed(2)}`;
+  }
+
+  chartOptions() {
+    return {
+      scales: {
+        y: {
+          beginAtZero: true,
+          border: {
+            color: 'white',
+          },
+          grid: {
+            color: 'gray'
+          },
+          ticks: {
+            color: 'white'
+          },
+        },
+        x: {
+          border: {
+            color: 'white',
+          },
+          grid: {
+            color: 'gray'
+          },
+          ticks: {
+            color: 'white'
+          },
+        },
+      }
+    };
   }
 }
