@@ -1,9 +1,11 @@
 class BondsController < ApplicationController
+  before_action :authenticate_user! # Ensure user is logged in
+  before_action :set_portfolio
   before_action :set_bond, only: %i[ show edit update destroy ]
 
   # GET /bonds or /bonds.json
   def index
-    @bonds = @portfolios.bonds
+    @bonds = @portfolio.bonds
   end
 
   # GET /bonds/1 or /bonds/1.json
@@ -23,36 +25,26 @@ class BondsController < ApplicationController
   def create
     @bond = @portfolio.bonds.build(bond_params)
 
-    respond_to do |format|
-      if @bond.save
-        format.html { redirect_to bond_url(@bond), notice: "Bond was successfully created." }
-        format.json { render :show, status: :created, location: @bond }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @bond.errors, status: :unprocessable_entity }
-      end
+    if @bond.save
+      redirect_to [@portfolio, @bond], notice: 'Bond was successfully created.'
+    else
+      render :new
     end
   end
 
   # PATCH/PUT /bonds/1 or /bonds/1.json
   def update
-    respond_to do |format|
-      if @bond.update(bond_params)
-        redirect_to [@portfolio, @insurance]
-      else
-        render :edit
-      end
+    if @bond.update(bond_params)
+      redirect_to [@portfolio, @bond], notice: 'bond was successfully updated.'
+    else
+      render :edit
     end
   end
 
   # DELETE /bonds/1 or /bonds/1.json
   def destroy
-    @bond.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to bonds_url, notice: "Bond was successfully destroyed." }
-      format.json { head :no_content }
-    end
+    @bond.destroy
+    redirect_to portfolio_bonds_url(@portfolio), notice: 'bond was successfully destroyed.'
   end
 
   private
