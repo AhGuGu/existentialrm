@@ -1,12 +1,16 @@
 class BondsController < ApplicationController
   before_action :authenticate_user! # Ensure user is logged in
   before_action :set_portfolio
-  before_action :set_bond, only: %i[ show edit update destroy ]
+  before_action :set_bond, only: [:show, :edit, :update, :destroy]
 
   # GET /bonds or /bonds.json
   def index
     @bonds = @portfolio.bonds
+    respond_to do |format|
+      format.html # continue to support HTML
+      format.json { render json: @bonds }
   end
+end
 
   # GET /bonds/1 or /bonds/1.json
   def show

@@ -8,15 +8,17 @@ export default class extends Controller {
     this.fetchAndInitialize();
   }
   
-  fetchAndInitialize() {
+  async fetchAndInitialize() {
     if (this.portfolioId) {
-      this.fetchInsuranceData().then(insuranceData => {
-        this.insuranceData = insuranceData;
-        this.initializeChart();
-      });
+      const insuranceData = await this.fetchInsuranceData();
+      const bondData = await this.fetchBondData(); // Fetch bond data
+      this.insuranceData = insuranceData;
+      this.bondData = bondData;
+      this.initializeChart();
     } else {
       // Initialize the chart with default data if there's no portfolio ID
-      this.insuranceData = []; // Implement this method to return default data if needed
+      this.insuranceData = [];
+      this.bondData = []; // Initialize bond data
       this.initializeChart();
     }
   }
@@ -47,17 +49,18 @@ export default class extends Controller {
     const ctx = this.chartTarget.getContext('2d');
     const financialData = this.calculateChartData();
     const insuranceDatasets = this.createInsuranceDatasets(this.insuranceData, financialData.length);
+    const bondDatasets = this.createBondDatasets(this.bondData, financialData.length); // Create bond datasets
 
     if (this.financeChart) this.financeChart.destroy(); // Destroy the existing chart before creating a new one
-    this.financeChart = new Chart(ctx, this.chartConfig(financialData, insuranceDatasets));
+    this.financeChart = new Chart(ctx, this.chartConfig(financialData, [...insuranceDatasets, ...bondDatasets]));
   }
 
-  chartConfig(financialData, insuranceDatasets) {
+  chartConfig(financialData, combinedDatasets) {
     return {
       type: 'line',
       data: {
         labels: this.generateLabels(),
-        datasets: [{ label: 'Financial Projection', data: financialData, borderColor: 'rgb(75, 192, 192)', tension: 0.1 }, ...insuranceDatasets]
+        datasets: [{ label: 'Financial Projection', data: financialData, borderColor: 'rgb(75, 192, 192)', tension: 0.1 }, ...combinedDatasets]
       },
       options: this.chartOptions()
     };
@@ -149,6 +152,25 @@ calculateTotalInsurancePayoutsPerYear(years) {
     const currentYear = new Date().getFullYear();
     return startYear - currentYear;
   }
+
+  createBondDatasets(bonds, years) {
+    return bonds.map(bond => ({
+      label: `${bond.name} Coupon Payouts`,
+      data: this.calculateBondPayoutsOverTime(bond, years),
+      borderColor: this.getRandomColor(),
+      fill: false,
+      tension: 0.1
+    }));
+  }
+
+  calculateBondPayoutsOverTime(bond, years) {
+    let payouts = new Array(years).fill(0);
+    const payoutFrequency = bond.coupon_mode === 'annual' ? 1 : 4; // Annual or quarterly
+    for (let year = 1; year < years; year++) {
+      payouts[year] = bond.coupon ? bond.coupon_amount * payoutFrequency : 0;
+    }
+    return payouts;
+  }
   
   fetchInsuranceData() {
     if (!this.portfolioId) return Promise.resolve([]);
@@ -161,6 +183,16 @@ calculateTotalInsurancePayoutsPerYear(years) {
       });
   }
   
+  fetchBondData() {
+    if (!this.portfolioId) return Promise.resolve([]);
+
+    return fetch(`/portfolios/${this.portfolioId}/bonds.json`)
+      .then(response => response.json())
+      .catch(error => {
+        console.error('Error fetching bond data:', error);
+        return [];
+      });
+  }
   getRandomColor() {
     return `#${Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0')}`;
   }
