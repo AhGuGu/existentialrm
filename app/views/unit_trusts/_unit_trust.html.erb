@@ -6,7 +6,7 @@
 
   <p class="my-5">
     <strong class="block font-medium mb-1">Type:</strong>
-    <%= unit_trust.type %>
+    <%= unit_trust.unit_trust_type %>
   </p>
 
   <p class="my-5">
@@ -65,8 +65,8 @@
   </p>
 
   <% if action_name != "show" %>
-    <%= link_to "Show this unit trust", unit_trust, class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
-    <%= link_to "Edit this unit trust", edit_unit_trust_path(unit_trust), class: "rounded-lg py-3 ml-2 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Show this unit trust", portfolio_unit_trust_path(@portfolio, unit_trust), class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Edit this unit trust", edit_portfolio_unit_trust_path(@portfolio, unit_trust), class: "rounded-lg py-3 ml-2 px-5 bg-gray-100 inline-block font-medium" %>
     <hr class="mt-6">
   <% end %>
 </div>

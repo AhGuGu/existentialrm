@@ -5,6 +5,7 @@ Rails.application.routes.draw do
     resources :insurances
     resources :structured_notes
     resources :bonds
+    resources :unit_trusts
   end
   
  

@@ -6,10 +6,10 @@
 
     <%= render @unit_trust %>
 
-    <%= link_to "Edit this unit_trust", edit_unit_trust_path(@unit_trust), class: "mt-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Edit this unit_trust", edit_portfolio_unit_trust_path(@portfolio, @unit_trust), class: "mt-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
     <div class="inline-block ml-2">
-      <%= button_to "Destroy this unit_trust", unit_trust_path(@unit_trust), method: :delete, class: "mt-2 rounded-lg py-3 px-5 bg-gray-100 font-medium" %>
+      <%= button_to "Destroy this unit_trust", portfolio_unit_trust_path(@portfolio, @unit_trust), method: :delete, class: "mt-2 rounded-lg py-3 px-5 bg-gray-100 font-medium" %>
     </div>
-    <%= link_to "Back to unit_trusts", unit_trusts_path, class: "ml-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+    <%= link_to "Back to unit_trusts", portfolio_unit_trusts_path, class: "ml-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
   </div>
 </div>
