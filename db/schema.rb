@@ -61,6 +61,7 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
   create_table "bonds", force: :cascade do |t|
     t.string "name"
     t.integer "capital"
+    t.date "start_date"
     t.integer "start_price"
     t.boolean "coupon"
     t.decimal "coupon_amount"
@@ -68,7 +69,8 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
     t.boolean "perpetual"
     t.date "call_date"
     t.decimal "callable_coupon"
-    t.date "mautirty_date"
+    t.date "maturity_date"
+    t.date "end_date"
     t.decimal "end_price"
     t.string "remarks"
     t.bigint "portfolio_id", null: false

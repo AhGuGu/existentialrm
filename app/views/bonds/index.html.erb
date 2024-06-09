@@ -1,14 +1,64 @@
-<div class="w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
-  <% end %>
+<% if user_signed_in? && current_user&.portfolio.present? %>
+  <div class="grid grid-cols-10 grid-rows-10 gap-2" data-controller="bonds" data-bonds-portfolio-id="<%= current_user.portfolio.id %>">
+  <% else %>
+  <div class="grid grid-cols-10 grid-rows-10 gap-2" data-controller="bonds">
+<% end %>
+    <div class="input-section row-start-1 row-end-3 col-start-1 col-end-3 text-sm">
+      
+      <%= form_with(model: @portfolio, local: true, data: { action: "input->bonds#updateChart" }) do |form| %>
+      <h1 class="text-xl my-2">Treasuries and Bonds</h1>
+        <div class="mb-4">
+          <%= form.label :capital, 'Capital' %><br>
+          <%= form.number_field :capital, in: 0..500000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", data: { bonds_target: "capitalInput", action: "input->bonds#updateChart" } %>
+        </div>
 
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Bonds</h1>
-    <%= link_to "New bond", new_portfolio_bond_path, class: "rounded-lg py-3 px-5 bg-blue-600 text-white block font-medium" %>
+        <div class="mb-4">
+          <%= form.label :coupon_amount, 'coupon:' %><br>
+          <%= form.number_field :coupon_amount, in: 0..500000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", data: { bonds_target: "couponInput", action: "input->bonds#updateChart" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= form.label :start_date, 'start_date:' %><br>
+          <%= form.number_field :start_date, in: 0..500000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", data: { bonds_target: "start_dateInput", action: "input->bonds#updateChart" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= form.label :start_price, 'Settled Price:' %><br>
+          <%= form.number_field :start_price, in: 1..50, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", step: 1, data: { bonds_target: "start_priceInput", action: "input->bonds#updateChart" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= form.label :end_date, 'End Date:' %><br>
+          <%= form.number_field :end_date, in: 1..50, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", step: 1, data: { bonds_target: "end_dateInput", action: "input->bonds#updateChart" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= form.label :end_price, 'End Price:' %><br>
+          <%= form.number_field :end_price, in: 1..50, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", step: 1, data: { bonds_target: "end_priceInput", action: "input->bonds#updateChart" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= form.label :remarks, 'Remarks:' %><br>
+          <%= form.number_field :remarks, in: 1..50, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", step: 1, data: { bonds_target: "remarksInput", action: "input->bonds#updateChart" } %>
+        </div>
+        <%= form.submit "Save Chart", class:"flex w-28 justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+      <% end %>
+    </div>
+
+
+  <div class="col-start-3 col-end-11 row-start-1 row-end-3 p-3" style="height:100%; width:100%">
+    <canvas data-bonds-target="chart"></canvas>
   </div>
 
+  <div class="col-start-1 col-end-3 row-start-3 row-end-5 object-contain p-1">  
+    <%= link_to "New bonds", new_portfolio_bond_path, class: "rounded-lg py-3 px-5 bg-blue-600 text-white block font-medium" %>
+  </div>
+
+  <div class="col-start-3 col-end-11 row-start-3 row-end-5 flex flex-row text-sm">
+  <% if user_signed_in? && @portfolio.present? %>
   <div id="bonds" class="min-w-full">
     <%= render @bonds %>
+  </div>
+  <% end %>
   </div>
 </div>

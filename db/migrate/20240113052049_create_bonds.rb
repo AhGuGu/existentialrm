@@ -3,6 +3,7 @@ class CreateBonds < ActiveRecord::Migration[7.1]
     create_table :bonds do |t|
       t.string :name
       t.integer :capital
+      t.date :start_date
       t.integer :start_price
       t.boolean :coupon
       t.decimal :coupon_amount
@@ -10,7 +11,8 @@ class CreateBonds < ActiveRecord::Migration[7.1]
       t.boolean :perpetual
       t.date :call_date
       t.decimal :callable_coupon
-      t.date :mautirty_date
+      t.date :maturity_date
+      t.date :end_date
       t.decimal :end_price
       t.string :remarks
       t.references :portfolio, null: false, foreign_key: true
