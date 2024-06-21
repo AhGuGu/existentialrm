@@ -63,6 +63,6 @@ end
 
     # Only allow a list of trusted parameters through.
     def bond_params
-      params.require(:bond).permit(:name, :capital, :start_price, :coupon, :coupon_amount, :coupon_mode, :perpetual, :call_date, :callable_coupon, :mautirty_date, :end_price, :portfolio_id)
+      params.require(:bond).permit(:name, :capital, :start_price, :coupon, :coupon_amount, :coupon_mode, :perpetual, :call_date, :callable_coupon, :mautirty_date, :end_price, :remarks, :portfolio_id)
     end
 end

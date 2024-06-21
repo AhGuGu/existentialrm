@@ -1,5 +1,5 @@
 
-<% if user_signed_in? && current_user&.portfolio.present? %>
+<% if user_signed_in? && current_user.portfolio.present? %>
   <div class="grid grid-cols-10 grid-rows-10 gap-2" data-controller="finance" data-finance-portfolio-id="<%= current_user.portfolio.id %>">
   <% else %>
   <div class="grid grid-cols-10 grid-rows-10 gap-2" data-controller="finance">
