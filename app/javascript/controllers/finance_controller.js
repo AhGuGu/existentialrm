@@ -167,7 +167,7 @@ calculateTotalInsurancePayoutsPerYear(years) {
     let payouts = new Array(years).fill(0);
     const payoutFrequency = bond.coupon_mode === 'annual' ? 1 : 4; // Annual or quarterly
     for (let year = 1; year < years; year++) {
-      payouts[year] = bond.coupon ? bond.coupon_amount * payoutFrequency : 0;
+      payouts[year] = bond.coupon ? bond.coupon_amount * start_price : 0;
     }
     return payouts;
   }

@@ -1,32 +1,75 @@
-import { Controller } from "@hotwired/stimulus"
+import { Controller } from "@hotwired/stimulus";
 
-// Connects to data-controller="bonds"
 export default class extends Controller {
-  static targets = ["chart", "capital", "coupon", "start_date", "start_price", "end_date", "end_price"];   
+  static targets = ["chart"]
+
   connect() {
-    console.log("Connected");
-    this.portfolioId = this.data.get("portfolio-id");
-   
+    this.bonds = JSON.parse(this.data.get("bonds"));
+    this.drawChart();
   }
 
-  initializeChart() {
+  drawChart() {
     const ctx = this.chartTarget.getContext('2d');
-    const financialData = this.calculateChartData();
-    const insuranceDatasets = this.createInsuranceDatasets(this.insuranceData, financialData.length);
-    const bondDatasets = this.createBondDatasets(this.bondData, financialData.length); // Create bond datasets
+    const datasets = this.bonds.map(bond => ({
+      label: bond.name,
+      data: this.calculateBondGrowth(bond),
+      borderColor: this.getRandomColor(),
+      fill: false,
+    }));
 
-    if (this.financeChart) this.financeChart.destroy(); // Destroy the existing chart before creating a new one
-    this.financeChart = new Chart(ctx, this.chartConfig(financialData, [...insuranceDatasets, ...bondDatasets]));
-  }
+    const years = this.calculateYearsRange();
 
-  chartConfig(financialData, combinedDatasets) {
-    return {
+    const chart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: this.generateLabels(),
-        datasets: [{ label: 'Financial Projection', data: financialData, borderColor: 'rgb(75, 192, 192)', tension: 0.1 }, ...combinedDatasets]
+        labels: years,
+        datasets: datasets
       },
-      options: this.chartOptions()
-    };
+      options: {
+        scales: {
+          y: {
+            beginAtZero: false,
+            title: {
+              display: true,
+              text: 'Value of Bonds ($)'
+            }
+          },
+          x: {
+            title: {
+              display: true,
+              text: 'Years'
+            }
+          }
+        }
+      }
+    });
+  }
+
+  calculateYearsRange() {
+    const minYear = Math.min(...this.bonds.map(bond => new Date(bond.start_date).getFullYear()));
+    const maxYear = Math.max(...this.bonds.map(bond => new Date(bond.end_date).getFullYear()));
+    return Array.from({length: maxYear - minYear + 1}, (_, i) => minYear + i);
+  }
+
+  calculateBondGrowth(bond) {
+    const startYear = new Date(bond.start_date).getFullYear();
+    const endYear = new Date(bond.end_date).getFullYear();
+    let currentValue = bond.capital;
+    const values = [];
+
+    for (let year = startYear; year <= endYear; year++) {
+        // Add data point for the start of the year
+        values.push(currentValue);
+        // First half-year coupon
+        currentValue += currentValue * (bond.coupon_rate / 100 / 2);
+        // Second half-year coupon
+        currentValue += currentValue * (bond.coupon_rate / 100 / 2);
+    }
+
+    return values.map(value => ({ x: year, y: value }));
+  }
+
+  getRandomColor() {
+    return `#${Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0')}`;
   }
 }

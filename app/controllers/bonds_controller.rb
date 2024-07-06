@@ -6,6 +6,7 @@ class BondsController < ApplicationController
   # GET /bonds or /bonds.json
   def index
     @bonds = @portfolio.bonds
+    @bond = Bond.new
     respond_to do |format|
       format.html # continue to support HTML
       format.json { render json: @bonds }
@@ -63,6 +64,6 @@ end
 
     # Only allow a list of trusted parameters through.
     def bond_params
-      params.require(:bond).permit(:name, :capital, :start_price, :coupon, :coupon_amount, :coupon_mode, :perpetual, :call_date, :callable_coupon, :mautirty_date, :end_price, :remarks, :portfolio_id)
+      params.require(:bond).permit(:name, :norminal_amount, :settled_amount, :start_date, :start_price, :coupon, :coupon_amount, :coupon_mode, :perpetual, :call_date, :callable_coupon, :maturity_date, :end_price, :end_date, :remarks, :portfolio_id)
     end
 end

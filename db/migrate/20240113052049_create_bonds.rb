@@ -2,7 +2,8 @@ class CreateBonds < ActiveRecord::Migration[7.1]
   def change
     create_table :bonds do |t|
       t.string :name
-      t.integer :capital
+      t.integer :norminal_amount
+      t.integer :settled_amount
       t.date :start_date
       t.integer :start_price
       t.boolean :coupon

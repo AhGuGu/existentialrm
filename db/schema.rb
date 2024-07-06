@@ -60,7 +60,8 @@ ActiveRecord::Schema[7.1].define(version: 2024_01_16_054551) do
 
   create_table "bonds", force: :cascade do |t|
     t.string "name"
-    t.integer "capital"
+    t.integer "norminal_amount"
+    t.integer "settled_amount"
     t.date "start_date"
     t.integer "start_price"
     t.boolean "coupon"

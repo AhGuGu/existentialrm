@@ -7,9 +7,20 @@
       
       <%= form_with(model: [@portfolio, @bond], local: true, data: { action: "input->bonds#updateChart" }) do |form| %>
       <h1 class="text-xl my-2">Treasuries and Bonds</h1>
+
         <div class="mb-4">
-          <%= form.label :capital, 'Capital' %><br>
-          <%= form.number_field :capital, in: 0..5000000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", data: { bonds_target: "capitalInput", action: "input->bonds#updateChart" } %>
+          <%= form.label :name, 'Name' %><br>
+          <%= form.number_field :name, in: 0..5000000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", data: { bonds_target: "capitalInput", action: "input->bonds#updateChart" } %>
+        </div>
+
+        <div class="mb-4">
+          <%= form.label :norminal_amount, 'Norminal Amount' %><br>
+          <%= form.number_field :normial_amount, in: 0..5000000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", data: { bonds_target: "capitalInput", action: "input->bonds#updateChart" } %>
+        </div>  
+      
+        <div class="mb-4">
+          <%= form.label :settled_amount, 'Settled Amount' %><br>
+          <%= form.number_field :settled_amount, in: 0..5000000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent", data: { bonds_target: "capitalInput", action: "input->bonds#updateChart" } %>
         </div>
 
         <div class="mb-4">
@@ -47,7 +58,9 @@
 
 
   <div class="col-start-3 col-end-11 row-start-1 row-end-3 p-3" style="height:100%; width:100%">
-    <canvas data-bonds-target="chart"></canvas>
+  <div data-controller="bonds">
+<canvas data-bonds-target="chart"></canvas>
+</div>
   </div>
 
   <div class="col-start-1 col-end-3 row-start-3 row-end-5 object-contain p-1">  
