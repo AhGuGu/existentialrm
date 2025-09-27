@@ -1,11 +1,25 @@
 import { Controller } from "@hotwired/stimulus";
 
+
 export default class extends Controller {
-  static targets = ["chart"]
+  static targets = ["chart"];
 
   connect() {
-    this.bonds = JSON.parse(this.data.get("bonds"));
-    this.drawChart();
+    try {
+      const bondsData = this.data.get("bonds-value");
+      if (bondsData) {
+        this.bonds = JSON.parse(bondsData);
+        if (this.bonds && this.bonds.length > 0) {
+          this.drawChart();
+        } else {
+          console.error("No bonds data available");
+        }
+      } else {
+        console.error("No data attribute found");
+      }
+    } catch (error) {
+      console.error("Error parsing bonds data:", error);
+    }
   }
 
   drawChart() {
@@ -19,29 +33,13 @@ export default class extends Controller {
 
     const years = this.calculateYearsRange();
 
-    const chart = new Chart(ctx, {
+    new Chart(ctx, {
       type: 'line',
       data: {
         labels: years,
         datasets: datasets
       },
-      options: {
-        scales: {
-          y: {
-            beginAtZero: false,
-            title: {
-              display: true,
-              text: 'Value of Bonds ($)'
-            }
-          },
-          x: {
-            title: {
-              display: true,
-              text: 'Years'
-            }
-          }
-        }
-      }
+      options: this.chartOptions()
     });
   }
 
@@ -54,22 +52,38 @@ export default class extends Controller {
   calculateBondGrowth(bond) {
     const startYear = new Date(bond.start_date).getFullYear();
     const endYear = new Date(bond.end_date).getFullYear();
-    let currentValue = bond.capital;
+    let currentValue = bond.norminal_amount;  // Assuming you have a field `norminal_amount`
     const values = [];
 
     for (let year = startYear; year <= endYear; year++) {
-        // Add data point for the start of the year
-        values.push(currentValue);
-        // First half-year coupon
-        currentValue += currentValue * (bond.coupon_rate / 100 / 2);
-        // Second half-year coupon
-        currentValue += currentValue * (bond.coupon_rate / 100 / 2);
+        values.push({ x: year, y: currentValue });
+        currentValue += currentValue * (bond.coupon_rate / 100);
     }
 
-    return values.map(value => ({ x: year, y: value }));
+    return values;
   }
 
   getRandomColor() {
     return `#${Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0')}`;
+  }
+
+  chartOptions() {
+    return {
+      scales: {
+        y: {
+          beginAtZero: false,
+          title: {
+            display: true,
+            text: 'Value of Bonds ($)'
+          }
+        },
+        x: {
+          title: {
+            display: true,
+            text: 'Years'
+          }
+        }
+      }
+    };
   }
 }

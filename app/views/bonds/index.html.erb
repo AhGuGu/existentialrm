@@ -58,8 +58,8 @@
 
 
   <div class="col-start-3 col-end-11 row-start-1 row-end-3 p-3" style="height:100%; width:100%">
-  <div data-controller="bonds">
-<canvas data-bonds-target="chart"></canvas>
+  <div data-controller="bonds" data-bonds="<%= @bonds.to_json %>">
+    <canvas data-bonds-target="chart"></canvas>
 </div>
   </div>
 

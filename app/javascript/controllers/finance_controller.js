@@ -22,6 +22,16 @@ export default class extends Controller {
       this.initializeChart();
     }
   }
+  async fetchBondData() {
+    if (!this.portfolioId) return Promise.resolve([]);
+
+    return fetch(`/portfolios/${this.portfolioId}/bonds.json`)
+        .then(response => response.json())
+        .catch(error => {
+            console.error('Error fetching bond data:', error);
+            return [];
+        });
+}
 
   updateChart(event) {
     if (event) event.preventDefault();
@@ -155,22 +165,32 @@ calculateTotalInsurancePayoutsPerYear(years) {
 
   createBondDatasets(bonds, years) {
     return bonds.map(bond => ({
-      label: `${bond.name} Coupon Payouts`,
-      data: this.calculateBondPayoutsOverTime(bond, years),
-      borderColor: this.getRandomColor(),
-      fill: false,
-      tension: 0.1
+        label: `${bond.name} Coupon Payouts`,
+        data: this.calculateBondPayoutsOverTime(bond, years),
+        borderColor: this.getRandomColor(),
+        fill: false,
+        tension: 0.1
     }));
-  }
+}
+
 
   calculateBondPayoutsOverTime(bond, years) {
-    let payouts = new Array(years).fill(0);
-    const payoutFrequency = bond.coupon_mode === 'annual' ? 1 : 4; // Annual or quarterly
-    for (let year = 1; year < years; year++) {
-      payouts[year] = bond.coupon ? bond.coupon_amount * start_price : 0;
+    let payouts = [];
+    const startYear = new Date(bond.start_date).getFullYear();
+    const endYear = new Date(bond.maturity_date).getFullYear(); // Using maturity_date for the calculation
+    let currentValue = bond.norminal_amount; // Assuming this is the amount the coupon percentage is applied to
+
+    // Calculating the payout for each half-year period
+    for (let year = startYear; year <= endYear; year++) {
+        for (let half = 0; half < 2; half++) { // Twice a year, hence half=0 for first half, half=1 for second half
+            let payout = currentValue * (bond.coupon_amount / 100 / 2); // Calculate half the annual coupon amount
+            payouts.push({ x: year + (half * 0.5), y: payout }); // Push the payout for each half-year
+        }
     }
+
     return payouts;
-  }
+}
+
   
   fetchInsuranceData() {
     if (!this.portfolioId) return Promise.resolve([]);
@@ -228,4 +248,6 @@ calculateTotalInsurancePayoutsPerYear(years) {
   }
 
   // ... other methods if needed
+  
 }
+
