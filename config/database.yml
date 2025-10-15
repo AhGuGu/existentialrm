@@ -80,7 +80,12 @@ test:
 # for a full overview on how database connection configuration can be specified.
 #
 production:
-  <<: *default
-  database: existential_production
-  username: existential
-  password: <%= ENV["EXISTENTIAL_DATABASE_PASSWORD"] %>
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  # Use the Heroku-provided URL; also normalize postgres:// → postgresql://
+  url: <%= ENV["DATABASE_URL"]&.sub("postgres://", "postgresql://") %>
+  # Enforce SSL if not already present in DATABASE_URL
+  variables:
+    statement_timeout: 120000
+  sslmode: <%= ENV.fetch("PGSSLMODE", "require") %>
