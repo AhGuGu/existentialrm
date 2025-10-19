@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-ruby "3.4.6"
+ruby "3.4.7"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem 'rails', '~> 8.0.0'
@@ -70,3 +70,5 @@ end
 gem "devise", "~> 4.9"
 gem "chartkick"
 gem "tailwindcss-rails"
+
+gem "tailwindcss-ruby", "~> 4.1"

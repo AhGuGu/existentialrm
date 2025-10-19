@@ -57,7 +57,7 @@
     </div>
 
 
-  <div class="col-start-3 col-end-11 row-start-1 row-end-3 p-3" style="height:100%; width:100%">
+  <div class="col-start-3 col-end-10 row-start-1 row-end-3 p-3" style="height:100%; width:100%">
   <div data-controller="bonds" data-bonds="<%= @bonds.to_json %>">
     <canvas data-bonds-target="chart"></canvas>
 </div>
@@ -67,7 +67,7 @@
     <%= link_to "New bonds", new_portfolio_bond_path, class: "rounded-lg py-3 px-5 bg-blue-600 text-white block font-medium" %>
   </div>
 
-  <div class="col-start-3 col-end-11 row-start-3 row-end-5 flex flex-row text-sm">
+  <div class="col-start-3 col-end-10 row-start-3 row-end-5 flex flex-row text-sm">
   <% if user_signed_in? && @portfolio.present? %>
   <div id="bonds" class="min-w-full">
     <%= render @bonds %>
