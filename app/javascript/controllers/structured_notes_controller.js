@@ -1,11 +1,17 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["chart", "tenor", "capital", "putStrikePercentage", "priceInputs", "outcomeDisplay", "payoutPercentage", "underlying1StartPrice", "underlying2StartPrice", "underlying3StartPrice", "underlying4StartPrice", "monthlyPayoutDisplay"];
+  static targets = [
+    "chart",
+    "tenor", "capital", "putStrikePercentage", "priceInputs", "outcomeDisplay",
+    "payoutPercentage", "underlying1StartPrice", "underlying2StartPrice",
+    "underlying3StartPrice", "underlying4StartPrice", "monthlyPayoutDisplay"
+  ];
 
   connect() {
     this.initializeChart();
     this.tenorValueChanged();
+    this.updateStrikeLines()
   }
 
   initializeChart() {
@@ -13,57 +19,61 @@ export default class extends Controller {
     this.chart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: ["Month 0"], // Starting from Month 0
+        labels: ["Month 0"],
         datasets: [
-          { label: 'Underlying 1', borderColor: 'rgb(255, 99, 132)', tension: 0.1 },
-          { label: 'Underlying 2', borderColor: 'rgb(54, 162, 235)', tension: 0.1 },
-          { label: 'Underlying 3', borderColor: 'rgb(255, 206, 86)', tension: 0.1 },
-          { label: 'Underlying 4', borderColor: 'rgb(75, 192, 192)', tension: 0.1 }
+          { label: 'Underlying 1', borderColor: 'rgb(255, 99, 132)', tension: 0.1, data: [] },
+          { label: 'Underlying 2', borderColor: 'rgb(54, 162, 235)', tension: 0.1, data: [] },
+          { label: 'Underlying 3', borderColor: 'rgb(255, 206, 86)', tension: 0.1, data: [] },
+          { label: 'Underlying 4', borderColor: 'rgb(75, 192, 192)', tension: 0.1, data: [] }
         ]
       },
       options: this.chartOptions()
     });
-    this.updateChartData(); // Initialize chart with starting prices
+    this.updateChartData(); // seed Month 0
   }
 
   tenorValueChanged() {
-    const tenor = parseInt(this.tenorTarget.value || 1);
+    const tenor = parseInt(this.tenorTarget.value || 1, 10);
     this.generatePriceInputs(tenor);
     this.updateChartLabels(tenor);
+    this.updateStrikeLines();
   }
 
   calculateOutcome() {
-    console.log("Calculating outcome...");
-    const tenor = parseInt(this.tenorTarget.value || 1);
+    const tenor = parseInt(this.tenorTarget.value || 1, 10);
     const capital = parseFloat(this.capitalTarget.value || 0);
     const putStrikePercentage = parseFloat(this.putStrikePercentageTarget.value || 0) / 100;
-  
+
     let lowestPerformingStock = null;
     let lowestPriceRatio = Infinity;
-  
+
     this.chart.data.datasets.forEach((dataset, index) => {
-      const monthZeroPrice = dataset.data[0];
-      const lastMonthPrice = dataset.data[tenor];
-      const strikePrice = monthZeroPrice * putStrikePercentage;
-  
+      const monthZeroPrice  = dataset.data[0];
+      const lastMonthPrice  = dataset.data[tenor];
+      const strikePrice     = monthZeroPrice * putStrikePercentage;
+
+      if (!isFinite(monthZeroPrice) || !isFinite(lastMonthPrice)) return;
+
       if (lastMonthPrice < strikePrice) {
         const priceRatio = lastMonthPrice / monthZeroPrice;
         if (priceRatio < lowestPriceRatio) {
           lowestPriceRatio = priceRatio;
-          lowestPerformingStock = index; // Keeping stock index 0-based for internal logic
+          lowestPerformingStock = index;
         }
       }
     });
-  
+
     if (lowestPerformingStock !== null) {
-      const lowestStockData = this.chart.data.datasets[lowestPerformingStock];
-      const monthZeroPrice = lowestStockData.data[0];
+      const ds = this.chart.data.datasets[lowestPerformingStock];
+      const monthZeroPrice = ds.data[0];
       const conversionPrice = monthZeroPrice * putStrikePercentage;
-      const convertedUnits = capital / conversionPrice; // Calculating converted units based on the conversion price
-      this.outcomeDisplayTarget.textContent = `Conversion occurred to stock ${lowestPerformingStock + 1}. Units received: ${convertedUnits.toFixed(2)}`; // Adjusting the display to be 1-based
+      const convertedUnits = conversionPrice > 0 ? (capital / conversionPrice) : 0;
+      this.outcomeDisplayTarget.textContent =
+        `Conversion occurred to stock ${lowestPerformingStock + 1}. Units received: ${convertedUnits.toFixed(2)}`;
     } else {
       this.outcomeDisplayTarget.textContent = "No conversion occurred.";
     }
+    this.updateStrikeLines();
   }
 
   generatePriceInputs(tenor) {
@@ -78,11 +88,15 @@ export default class extends Controller {
 
         const input = document.createElement('input');
         input.type = 'number';
-        input.placeholder = month === 0 ? `Underlying ${stock} Start Price` : `Month ${month}, Underlying ${stock} Price`;
+        input.placeholder = month === 0
+          ? `Underlying ${stock} Start Price`
+          : `Month ${month}, Underlying ${stock} Price`;
         input.className = 'appearance-none block w-full bg-gray-100 text-gray-700 border border-gray-200 rounded py-1 px-2 leading-tight focus:outline-none focus:bg-white focus:border-gray-500';
         input.dataset.month = month;
         input.dataset.stock = stock;
-        input.addEventListener('input', event => this.updateStockPrice(event));
+        input.step = "0.01";
+        input.min = "0"; // no negative prices
+        input.addEventListener('input', (event) => this.updateStockPrice(event));
 
         inputContainer.appendChild(input);
         monthDiv.appendChild(inputContainer);
@@ -93,25 +107,36 @@ export default class extends Controller {
   }
 
   updateStockPrice(event) {
-    const month = parseInt(event.target.dataset.month);
-    const stock = parseInt(event.target.dataset.stock);
-    const price = parseFloat(event.target.value || 0);
-    this.chart.data.datasets[stock - 1].data[month] = price; // Update price for the correct month and stock
+    const month = parseInt(event.target.dataset.month, 10);
+    const stock = parseInt(event.target.dataset.stock, 10);
+    const price = Math.max(0, parseFloat(event.target.value || 0)); // clamp to ≥ 0
+    const idx = stock - 1;
+
+    // ensure array length
+    const tenor = parseInt(this.tenorTarget.value || 1, 10);
+    this.chart.data.datasets[idx].data.length = tenor + 1;
+    this.chart.data.datasets[idx].data[month] = price;
+
     this.chart.update();
+    if (month === tenor) this.calculateOutcome();
+    this.updateStrikeLines();
   }
 
   updateChartLabels(tenor) {
-    this.chart.data.labels = Array.from({ length: tenor + 1 }, (_, i) => `Month ${i}`); // Include Month 0 in labels
+    this.chart.data.labels = Array.from({ length: tenor + 1 }, (_, i) => `Month ${i}`);
+    // ensure each dataset has tenor+1 slots
+    this.chart.data.datasets.forEach(ds => { ds.data.length = tenor + 1; });
     this.chart.update();
+    this.updateStrikeLines();
   }
 
   updateChartData() {
-    // Populate the chart with starting prices for each dataset at Month 0
     this.chart.data.datasets.forEach((dataset, index) => {
       const startPrice = parseFloat(this[`underlying${index + 1}StartPriceTarget`].value || 0);
-      dataset.data = [startPrice]; // Set Month 0 price
+      dataset.data = [Math.max(0, startPrice)];
     });
     this.chart.update();
+    this.updateStrikeLines();
   }
 
   calculateMonthlyPayout() {
@@ -121,32 +146,79 @@ export default class extends Controller {
     this.monthlyPayoutDisplayTarget.textContent = `Monthly Payout: $${monthlyPayout.toFixed(2)}`;
   }
 
+  updateStrikeLines() {
+  if (!this.chart) return;
+
+  const tenor = parseInt(this.tenorTarget.value || 1, 10);
+  const points = Math.max(1, (tenor || 1) + 1); // Month 0..tenor
+  const strikePct = Math.max(0, parseFloat(this.putStrikePercentageTarget.value || 0)) / 100;
+
+  // Read current Month 0 prices from each underlying dataset.
+  const startPrices = this.chart.data.datasets.slice(0, 4).map(ds => parseFloat(ds.data?.[0] || 0));
+
+  // Build four dashed strike datasets, one for each underlying.
+  const strikeDatasets = startPrices.map((p0, i) =>
+    this.buildStrikeDataset(i + 1, p0 * strikePct, points)
+  );
+
+  // Keep only the first 4 (your underlying) datasets, then append the strike datasets.
+  const base = this.chart.data.datasets.slice(0, 4);
+  this.chart.data.datasets = [...base, ...strikeDatasets];
+
+  // Make sure labels length is correct
+  if (!this.chart.data.labels || this.chart.data.labels.length !== points) {
+    this.chart.data.labels = Array.from({ length: points }, (_, i) => `Month ${i}`);
+  }
+
+  this.chart.update();
+}
+
+// Create a single dashed strike dataset for the given underlying index.
+buildStrikeDataset(underlyingIndex, yValue, points) {
+  const data = Array(points).fill(Math.max(0, yValue)); // flat line across tenor
+  const color = this.strikeColorFor(underlyingIndex);
+
+  return {
+    label: `U${underlyingIndex} Strike`,
+    data,
+    borderColor: color,
+    borderDash: [6, 4],
+    borderWidth: 1.5,
+    pointRadius: 0,
+    fill: false,
+    tension: 0
+  };
+}
+
+// Use a faint version of each underlying’s color for the strike line
+strikeColorFor(i) {
+  // match the 4 underlying colors you used:
+  const base = {
+    1: 'rgba(255, 99, 132, 0.7)',
+    2: 'rgba(54, 162, 235, 0.7)',
+    3: 'rgba(255, 206, 86, 0.7)',
+    4: 'rgba(75, 192, 192, 0.7)'
+  };
+  return base[i] || 'rgba(255,255,255,0.7)';
+}
+
   chartOptions() {
     return {
+      responsive: true,
+      maintainAspectRatio: false, // fill grid cell like portfolio chart
       scales: {
         y: {
           beginAtZero: true,
-          border: {
-            color: 'white',
-          },
-          grid: {
-            color: 'gray'
-          },
-          ticks: {
-            color: 'white'
-          },
+          min: 0, // prices can’t go below 0
+          border: { color: 'white' },
+          grid:   { color: 'gray'  },
+          ticks:  { color: 'white' }
         },
         x: {
-          border: {
-            color: 'white',
-          },
-          grid: {
-            color: 'gray'
-          },
-          ticks: {
-            color: 'white'
-          },
-        },
+          border: { color: 'white' },
+          grid:   { color: 'gray'  },
+          ticks:  { color: 'white' }
+        }
       }
     };
   }

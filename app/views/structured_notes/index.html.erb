@@ -1,34 +1,58 @@
-  <div class="grid grid-cols-10 grid-rows-10 gap-2 max-h-screen" data-controller="structured-notes">
- 
-    
-      <div class="row-start-5 row-end-7 xl:row-start-1 xl:row-end-4 col-start-1 col-end-11 xl:col-end-3 text-sm px-5">
-        <h1 class="text-xl">Structured notes</h1>
-      </div>
-      <div class="col-start-1 col-end-11 xl:col-end-3 row-start-4 row-end-7 xl:row-start-2 xl:row-end-5">
-        <p>Capital</P>      
-        <input type="number" data-structured-notes-target="capital" placeholder="Capital" class="w-full text-smborder-solid rounded-lg border-1 border-gray-300 bg-transparent my-2 h-10" data-action="input->structured-notes#calculateMonthlyPayout">       
-      </div>
-      <div class="col-start-1 col-end-11 xl:col-end-3 row-start-5 row-end-7">
-      <p>Payout Percentage</p>
-      <input type="number" data-structured-notes-target="payoutPercentage" placeholder="Annual Payout Percentage" class="border-solid rounded-lg border-1 border-gray-300 bg-transparent my-2 h-10" data-action="input->structured-notes#calculateMonthlyPayout">
-      </div>
+<div class="grid grid-cols-10 grid-rows-10 gap-2 max-h-screen"
+     data-controller="structured-notes">
 
-    <div data-structured-notes-target="monthlyPayoutDisplay" class="col-start-1 col-end-3 row-start-7 row-end-10"></div>
-    <div class="row-start-4 row-end-7 col-start-1 col-end-11 xl:col-end-3 text-sm">
-      <p class="py-1">Tenor</p>
-      <input type="number" data-action="input->structured-notes#tenorValueChanged" data-structured-notes-target="tenor" placeholder="Tenor (months)" class="border-solid rounded-lg border-1 border-gray-300 bg-transparent">
-      <p class="py-1">Put Strike</p>
-      <input type="number" data-action="input->structured-notes#calculateOutcome" data-structured-notes-target="putStrikePercentage" placeholder="Put Strike Price (%)" class="border-solid rounded-lg border-1 border-gray-300 bg-transparent">
+  <!-- Left input panel (like portfolio inputs) -->
+  <div class="input-section row-start-2 row-end-5 xl:row-start-1 xl:row-end-4 col-start-1 col-end-10 xl:col-end-3 text-sm px-5 space-y-3">
+    <h1 class="text-xl">Structured Notes</h1>
 
-      <div data-structured-notes-target="outcomeDisplay" class="col-start-1 col-end-4"></div>
-        
-      <div data-structured-notes-target="priceInputs"class="col-start-1 col-end-3 row-start-5 row-end-10"></div>
+    <div>
+      <p>Capital</p>
+      <input type="number" step="0.01"
+             data-structured-notes-target="capital"
+             placeholder="Capital"
+             class="w-full text-sm border-solid rounded-lg border border-gray-300 bg-transparent my-2 h-10"
+             data-action="input->structured-notes#calculateMonthlyPayout">
     </div>
 
-    <div data-structured-notes-target="monthlyPayoutDisplay" class="col-start-1 col-end-11 xl:col-start-3 xl:col-end-11 row-start-1 row-end-4 xl:row-end-8 p-2">
-      <canvas data-structured-notes-target="chart" class="inset-0 w-full h-full"></canvas>
+    <div>
+      <p>Payout Percentage (Annual %)</p>
+      <input type="number" step="0.01" min="0"
+             data-structured-notes-target="payoutPercentage"
+             placeholder="Annual Payout Percentage"
+             class="w-full text-sm border-solid rounded-lg border border-gray-300 bg-transparent my-2 h-10"
+             data-action="input->structured-notes#calculateMonthlyPayout">
+    </div>
+
+    <div data-structured-notes-target="monthlyPayoutDisplay" class="text-sm text-blue-200"></div>
+
+    <div>
+      <p class="py-1">Tenor (months)</p>
+      <input type="number" min="1" step="1"
+             data-structured-notes-target="tenor"
+             placeholder="Tenor (months)"
+             class="w-full text-sm border-solid rounded-lg border border-gray-300 bg-transparent"
+             data-action="input->structured-notes#tenorValueChanged">
+    </div>
+
+    <div>
+      <p class="py-1">Put Strike Price (%)</p>
++ <input type="number"
++        data-action="input->structured-notes#calculateOutcome input->structured-notes#updateStrikeLines"
++        data-structured-notes-target="putStrikePercentage"
++        placeholder="Put Strike Price (%)"
++        class="border-solid rounded-lg border-1 border-gray-300 bg-transparent">
+    </div>
+
+    <div data-structured-notes-target="outcomeDisplay" class="text-sm text-emerald-200"></div>
+
+    <!-- Dynamic price inputs -->
+    <div data-structured-notes-target="priceInputs" class="pt-2"></div>
+  </div>
+
+  <!-- Chart panel mirrors portfolio layout -->
+  <div class="col-start-1 col-end-11 xl:col-start-3 xl:col-end-11 row-start-1 row-end-2 xl:row-end-4 p-2">
+    <div class="relative w-full h-full bg-transparent rounded-xl">
+      <canvas data-structured-notes-target="chart" class="absolute inset-0 w-full h-full"></canvas>
     </div>
   </div>
 </div>
-
-
