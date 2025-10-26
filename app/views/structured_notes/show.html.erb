@@ -1,15 +1,18 @@
-<div class="mx-auto md:w-2/3 w-full flex">
-  <div class="mx-auto">
-    <% if notice.present? %>
-      <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
-    <% end %>
+<p class="notice"><%= notice %></p>
 
-    <%= render @structured_note %>
+<%= render @structured_note %>
 
-    <%= link_to "Edit this structured_note", edit_structured_note_path(@structured_note), class: "mt-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
-    <div class="inline-block ml-2">
-      <%= button_to "Destroy this structured_note", structured_note_path(@structured_note), method: :delete, class: "mt-2 rounded-lg py-3 px-5 bg-gray-100 font-medium" %>
-    </div>
-    <%= link_to "Back to structured_notes", structured_notes_path, class: "ml-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
-  </div>
+<div class="mt-4 space-x-2">
+  <%= link_to "Edit this structured note",
+              edit_portfolio_structured_note_path(@portfolio, @structured_note),
+              class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+
+  <%= button_to "Destroy this structured note",
+                portfolio_structured_note_path(@portfolio, @structured_note),
+                method: :delete,
+                class: "rounded-lg py-3 px-5 bg-gray-100 font-medium inline-block" %>
+
+  <%= link_to "Back to Structured Notes",
+              portfolio_structured_notes_path(@portfolio),
+              class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
 </div>

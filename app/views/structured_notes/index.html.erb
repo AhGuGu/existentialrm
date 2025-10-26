@@ -1,58 +1,130 @@
 <div class="grid grid-cols-10 grid-rows-10 gap-2 max-h-screen"
      data-controller="structured-notes">
 
-  <!-- Left input panel (like portfolio inputs) -->
-  <div class="input-section row-start-2 row-end-5 xl:row-start-1 xl:row-end-4 col-start-1 col-end-10 xl:col-end-3 text-sm px-5 space-y-3">
-    <h1 class="text-xl">Structured Notes</h1>
+  <!-- Left input section -->
+  <div class="input-section row-start-2 row-end-5 xl:row-start-1 xl:row-end-4
+              col-start-1 col-end-10 xl:col-end-3 text-sm px-5 space-y-3">
 
-    <div>
-      <p>Capital</p>
-      <input type="number" step="0.01"
-             data-structured-notes-target="capital"
-             placeholder="Capital"
-             class="w-full text-sm border-solid rounded-lg border border-gray-300 bg-transparent my-2 h-10"
-             data-action="input->structured-notes#calculateMonthlyPayout">
-    </div>
+    <h1 class="text-xl mb-3">Structured Notes</h1>
 
-    <div>
-      <p>Payout Percentage (Annual %)</p>
-      <input type="number" step="0.01" min="0"
-             data-structured-notes-target="payoutPercentage"
-             placeholder="Annual Payout Percentage"
-             class="w-full text-sm border-solid rounded-lg border border-gray-300 bg-transparent my-2 h-10"
-             data-action="input->structured-notes#calculateMonthlyPayout">
-    </div>
+    <!-- New Structured Note form -->
+    <%= form_with model: [@portfolio, StructuredNote.new], local: true do |f| %>
+      <div>
+        <%= f.label :name, "Structured Note Name", class: "block mb-1" %>
+        <%= f.text_field :name, class: "w-full border rounded-lg bg-transparent p-2 mb-2" %>
+      </div>
 
-    <div data-structured-notes-target="monthlyPayoutDisplay" class="text-sm text-blue-200"></div>
+      <div>
+        <%= f.label :capital, "Capital", class: "block mb-1" %>
+        <%= f.number_field :capital, step: 0.01,
+              class: "w-full border rounded-lg bg-transparent p-2 mb-2",
+              data: { structured_notes_target: "capital",
+                      action: "input->structured-notes#calculateMonthlyPayout" } %>
+      </div>
 
-    <div>
-      <p class="py-1">Tenor (months)</p>
-      <input type="number" min="1" step="1"
-             data-structured-notes-target="tenor"
-             placeholder="Tenor (months)"
-             class="w-full text-sm border-solid rounded-lg border border-gray-300 bg-transparent"
-             data-action="input->structured-notes#tenorValueChanged">
-    </div>
+      <div>
+        <%= f.label :payout_percentage, "Annual Payout (%)", class: "block mb-1" %>
+        <%= f.number_field :payout_percentage, step: 0.01, min: 0,
+              class: "w-full border rounded-lg bg-transparent p-2 mb-2",
+              data: { structured_notes_target: "payoutPercentage",
+                      action: "input->structured-notes#calculateMonthlyPayout" } %>
+      </div>
 
-    <div>
-      <p class="py-1">Put Strike Price (%)</p>
-+ <input type="number"
-+        data-action="input->structured-notes#calculateOutcome input->structured-notes#updateStrikeLines"
-+        data-structured-notes-target="putStrikePercentage"
-+        placeholder="Put Strike Price (%)"
-+        class="border-solid rounded-lg border-1 border-gray-300 bg-transparent">
-    </div>
+      <div data-structured-notes-target="monthlyPayoutDisplay"
+           class="text-sm text-blue-200 mb-3"></div>
 
-    <div data-structured-notes-target="outcomeDisplay" class="text-sm text-emerald-200"></div>
+      <div>
+        <%= f.label :tenor, "Tenor (months)", class: "block mb-1" %>
+        <%= f.number_field :tenor, min: 1, step: 1,
+              class: "w-full border rounded-lg bg-transparent p-2 mb-2",
+              data: { structured_notes_target: "tenor",
+                      action: "input->structured-notes#tenorValueChanged" } %>
+      </div>
 
-    <!-- Dynamic price inputs -->
-    <div data-structured-notes-target="priceInputs" class="pt-2"></div>
+      <div>
+        <%= f.label :put_strike, "Put Strike (%)", class: "block mb-1" %>
+        <%= f.number_field :put_strike, step: 0.01, min: 0,
+              class: "w-full border rounded-lg bg-transparent p-2 mb-2",
+              data: { structured_notes_target: "putStrikePercentage",
+                      action: "input->structured-notes#calculateOutcome input->structured-notes#updateStrikeLines" } %>
+      </div>
+
+      <div data-structured-notes-target="outcomeDisplay"
+           class="text-sm text-emerald-200 mb-3"></div>
+
+      <!-- Dynamic price inputs -->
+      <div data-structured-notes-target="priceInputs" class="pt-2"></div>
+
+      <!-- Save button -->
+      <div class="mt-4">
+        <%= f.submit "Save Structured Note",
+              class: "w-full flex justify-center rounded-md bg-indigo-600
+                      px-3 py-2 text-sm font-semibold text-white shadow-sm
+                      hover:bg-indigo-500 focus-visible:outline
+                      focus-visible:outline-2 focus-visible:outline-offset-2
+                      focus-visible:outline-indigo-600" %>
+      </div>
+    <% end %>
   </div>
 
-  <!-- Chart panel mirrors portfolio layout -->
-  <div class="col-start-1 col-end-11 xl:col-start-3 xl:col-end-11 row-start-1 row-end-2 xl:row-end-4 p-2">
+  <!-- Right chart panel -->
+  <div class="col-start-1 col-end-11 xl:col-start-3 xl:col-end-11
+              row-start-1 row-end-2 xl:row-end-4 p-2">
     <div class="relative w-full h-full bg-transparent rounded-xl">
-      <canvas data-structured-notes-target="chart" class="absolute inset-0 w-full h-full"></canvas>
+      <canvas data-structured-notes-target="chart"
+              class="absolute inset-0 w-full h-full"></canvas>
     </div>
   </div>
+
+  <!-- NEW: your structured notes list -->
+<div class="col-start-1 col-end-11 xl:col-start-3 xl:col-end-11 row-start-4 row-end-10 p-2">
+  <h2 class="text-lg font-semibold mb-3">Your Structured Notes</h2>
+
+  <% if @structured_notes.any? %>
+    <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      <% @structured_notes.each do |sn| %>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="font-semibold"><%= sn.name.presence || "Untitled note ##{sn.id}" %></h3>
+            <span class="text-xs text-gray-300">
+              <%= l(sn.created_at, format: :short) %>
+            </span>
+          </div>
+
+          <dl class="text-sm grid grid-cols-2 gap-x-4 gap-y-1 mb-3">
+            <dt class="text-gray-300">Capital</dt>
+            <dd>$<%= number_with_precision(sn.capital, precision: 2) %></dd>
+
+            <dt class="text-gray-300">Annual Payout %</dt>
+            <dd><%= number_with_precision(sn.payout_percentage, precision: 2) %>%</dd>
+
+            <dt class="text-gray-300">Tenor (months)</dt>
+            <dd><%= sn.tenor %></dd>
+
+            <dt class="text-gray-300">Put Strike %</dt>
+            <dd><%= number_with_precision(sn.put_strike, precision: 2) %>%</dd>
+          </dl>
+
+          <div class="flex gap-2">
+            <%= link_to "View",
+                        portfolio_structured_note_path(@portfolio, sn),
+                        class: "px-3 py-1.5 rounded-md bg-blue-600 text-white text-sm" %>
+
+            <%= link_to "Edit",
+                        edit_portfolio_structured_note_path(@portfolio, sn),
+                        class: "px-3 py-1.5 rounded-md bg-amber-600 text-white text-sm" %>
+
+            <%= button_to "Delete",
+                          portfolio_structured_note_path(@portfolio, sn),
+                          method: :delete,
+                          data: { confirm: "Delete this structured note?" },
+                          class: "px-3 py-1.5 rounded-md bg-rose-600 text-white text-sm" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-sm text-gray-300">No structured notes yet. Use the form on the left to create one.</p>
+  <% end %>
+</div>
 </div>
