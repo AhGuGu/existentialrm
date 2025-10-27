@@ -1,75 +1,92 @@
-
-<% if user_signed_in? && current_user.portfolio.present? %>
-  <div class="grid grid-cols-10 grid-rows-10 gap-2" data-controller="finance" data-finance-portfolio-id="<%= current_user.portfolio.id %>" data-finance-user-age="<%= current_user.age %>">
-  <% else %>
-  <div class="grid grid-cols-10 grid-rows-10 gap-2" data-controller="finance">
-<% end %>
-    <div class="input-section row-start-2 row-end-5 xl:row-start-1 xl:row-end-4 col-start-1 col-end-11 xl:col-end-3 text-sm px-5">
-      
-      <%= form_with(model: @portfolio, local: true, data: { action: "input->finance#updateChart" }) do |form| %>
-      <h1 class="text-xl my-2">Portfolio</h1>
-        <div class="w-full">
-          <%= form.label :savings, 'Savings:' %><br>
-          <%= form.range_field :savings, in: 0..5000000, class:" w-full", data: { finance_target: "savingsSlider", action: "input->finance#updateChart" }%><br>
-          <%= form.number_field :savings, in: 0..5000000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent p-2 my-2 w-full", data: { finance_target: "savingsInput", action: "input->finance#updateChart" } %>
-        </div>
-
-        <div>
-          <%= form.label :income, 'Income:' %><br>
-          <%= form.range_field :income, in: 0..1000000, class:" w-full", data: { finance_target: "incomeSlider", action: "input->finance#updateChart" } %><br>
-          <%= form.number_field :income, in: 0..1000000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent p-2 my-2 w-full", data: { finance_target: "incomeInput", action: "input->finance#updateChart" } %>
-        </div>
-
-        <div>
-          <%= form.label :expenses, 'Expenses:' %><br>
-          <%= form.range_field :expenses, in: 0..500000, class:" w-full", data: { finance_target: "expensesSlider", action: "input->finance#updateChart" } %><br>
-          <%= form.number_field :expenses, in: 0..500000, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent p-2 my-2 w-full", data: { finance_target: "expensesInput", action: "input->finance#updateChart" } %>
-        </div>
-
-        <div>
-          <%= form.label :number_of_years, 'Number of Years:' %><br>
-          <%= form.range_field :number_of_years, in: 1..100, step: 1, class:" w-full", data: { finance_target: "number_of_yearsSlider", action: "input->finance#updateChart" } %><br>
-          <%= form.number_field :number_of_years, in: 1..100, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent p-2 my-2 w-full", step: 1, data: { finance_target: "number_of_yearsInput", action: "input->finance#updateChart" } %>
-        </div>
-
-        <div class="mb-4">
-          <%= form.label :inflation, 'Inflation (%):' %><br>
-          <%= form.range_field :inflation, in: 0..20, step: 0.01, class:" w-full", data: { finance_target: "inflationSlider", action: "input->finance#updateChart" } %><br>
-          <%= form.number_field :inflation, in: 0..20, step: 0.01, class:"text-gray-300 border-solid rounded-lg border-1 border-gray-300 bg-transparent p-2 my-2 w-full", data: { finance_target: "inflationInput", action: "input->finance#updateChart" } %>
-        </div>
-        <%= form.submit "Save Chart", class:"flex w-28 justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+<!-- app/views/portfolios/index.html.erb -->
+<div class="min-h-screen flex flex-col">
+  <div class="mx-auto w-full max-w-12xl px-4 sm:px-6 lg:px-8 py-3 flex-1">
+    <div
+      class="grid gap-4 lg:grid-cols-12 auto-rows-min"
+      data-controller="finance"
+      <% if user_signed_in? && current_user.portfolio.present? %>
+        data-finance-portfolio-id="<%= current_user.portfolio.id %>"
+        data-finance-user-age="<%= current_user.age %>"
       <% end %>
+    >
+
+      <!-- LEFT: inputs (sticky on lg+, scroll if long) -->
+      <div class="lg:col-span-3 space-y-3 lg:sticky lg:top-4 self-start
+                  max-h-[calc(100vh-2rem)] overflow-y-auto bg-white/5 rounded-xl p-4 text-sm">
+        <h1 class="text-xl mb-2">Portfolio</h1>
+
+        <%= form_with(model: @portfolio, local: true, data: { action: "input->finance#updateChart" }) do |form| %>
+          <div class="w-full">
+            <%= form.label :savings, 'Savings:', class: "block mb-1" %>
+            <%= form.range_field :savings, in: 0..5_000_000, class:"w-full", data: { finance_target: "savingsSlider", action: "input->finance#updateChart" } %>
+            <%= form.number_field :savings, in: 0..5_000_000, step: 0.01, class:"w-full border rounded-lg bg-transparent p-2 my-2", data: { finance_target: "savingsInput", action: "input->finance#updateChart" } %>
+          </div>
+
+          <div>
+            <%= form.label :income, 'Income:', class: "block mb-1" %>
+            <%= form.range_field :income, in: 0..1_000_000, class:"w-full", data: { finance_target: "incomeSlider", action: "input->finance#updateChart" } %>
+            <%= form.number_field :income, in: 0..1_000_000, step: 0.01, class:"w-full border rounded-lg bg-transparent p-2 my-2", data: { finance_target: "incomeInput", action: "input->finance#updateChart" } %>
+          </div>
+
+          <div>
+            <%= form.label :expenses, 'Expenses:', class: "block mb-1" %>
+            <%= form.range_field :expenses, in: 0..500_000, class:"w-full", data: { finance_target: "expensesSlider", action: "input->finance#updateChart" } %>
+            <%= form.number_field :expenses, in: 0..500_000, step: 0.01, class:"w-full border rounded-lg bg-transparent p-2 my-2", data: { finance_target: "expensesInput", action: "input->finance#updateChart" } %>
+          </div>
+
+          <div>
+            <%= form.label :number_of_years, 'Number of Years:', class: "block mb-1" %>
+            <%= form.range_field :number_of_years, in: 1..100, step: 1, class:"w-full", data: { finance_target: "number_of_yearsSlider", action: "input->finance#updateChart" } %>
+            <%= form.number_field :number_of_years, in: 1..100, step: 1, class:"w-full border rounded-lg bg-transparent p-2 my-2", data: { finance_target: "number_of_yearsInput", action: "input->finance#updateChart" } %>
+          </div>
+
+          <div>
+            <%= form.label :inflation, 'Inflation (%):', class: "block mb-1" %>
+            <%= form.range_field :inflation, in: 0..20, step: 0.01, class:"w-full", data: { finance_target: "inflationSlider", action: "input->finance#updateChart" } %>
+            <%= form.number_field :inflation, in: 0..20, step: 0.01, class:"w-full border rounded-lg bg-transparent p-2 my-2", data: { finance_target: "inflationInput", action: "input->finance#updateChart" } %>
+          </div>
+
+          <%= form.submit "Save Chart",
+                class:"w-full flex justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
+        <% end %>
+
+        <!-- Quick links -->
+        <div class="mt-4 space-y-2">
+          <% if user_signed_in? && @portfolio&.persisted? %>
+            <%= link_to 'Insurance Policies', portfolio_insurances_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %>
+            <%= link_to 'Structured Notes',  portfolio_structured_notes_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %>
+            <%= link_to 'Bonds',             portfolio_bonds_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %>
+            <%= link_to 'Unit Trusts',       portfolio_unit_trusts_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %>
+          <% else %>
+            <p class="text-sm text-gray-500">You need to create a portfolio first.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- RIGHT: chart (fixed responsive height; min-w-0 prevents squeeze) -->
+      <div class="lg:col-span-9 min-w-0">
+        <div class="relative w-full h-[320px] sm:h-[420px] lg:h-[520px] xl:h-[620px] bg-white/5 rounded-xl p-2">
+          <canvas data-finance-target="chart" class="absolute inset-0 w-full h-full"></canvas>
+        </div>
+
+        <!-- Insurance cards / info -->
+        <div class="mt-4 bg-white/5 rounded-xl p-3">
+          <h2 class="text-lg font-semibold mb-3">Your Insurance Policies</h2>
+          <% if user_signed_in? && @portfolio.present? && @portfolio.insurances.any? %>
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <% @portfolio.insurances.each do |insurance| %>
+                <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                  <p class="text-blue-400 font-semibold mb-1"><%= insurance.name %></p>
+                  <p class="text-sm">Payout: <%= number_with_precision(insurance.payout_amount, precision: 2) %></p>
+                  <p class="text-sm">Payout Tenor: <%= insurance.payout_duration %></p>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-sm text-gray-500">No portfolio or insurances found.</p>
+          <% end %>
+        </div>
+      </div>
     </div>
-
-
-  <div class="col-start-1 col-end-11 xl:col-start-3 xl:col-end-11 row-start-1 row-end-2 xl:row-end-4 p-2">
-    <canvas data-finance-target="chart" class="inset-0 w-full h-full"></canvas>
-  </div>
-
-  <div class="col-start-1 col-end-11 lg:col-end-3 row-start-5 row-end-11 object-contain p-2">
-  <% if user_signed_in? %>
-    <% if @portfolio.persisted? %>
-      <p><%= link_to 'Insurance Policies', portfolio_insurances_path(@portfolio), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %></p><br>
-      <p><%= link_to 'Structured Notes', portfolio_structured_notes_path(@portfolio), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %></p><br>
-      <p><%= link_to 'Bonds', portfolio_bonds_path(@portfolio), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %></p><br>
-      <p><%= link_to 'Unit Trusts', portfolio_unit_trusts_path(@portfolio), class: "flex justify-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %></p><br>
-      <% else %>
-      <p>You need to create a portfolio first.</p>
-    <% end %>
-  <% end %>
-</div>
-
-<div class="col-start-1 col-end-11 sm:col-start-3 sm-col-end-11 row-start-7 sm:row-start-4 row-end-10 flex flex-row text-sm">
-  <% if user_signed_in? && @portfolio.present? %>
-    <% @portfolio.insurances.each do |insurance| %>
-      <div class="w-1/6 h-32 bg-gray-700 rounded-md p-2 m-2" data-controller="finance" data-finance-insurance-id-value="<%= insurance.id %>">
-        <p class="text-blue-400"><%= insurance.name %></p><br>
-        <p>Payout - <%= insurance.payout_amount %></p><br>
-        <p>Payout Tenor - <%= insurance.payout_duration %></p><br>
-        </div>
-      <% end %>
-    <% else %>
-      <p>No portfolio or insurances found.</p>
-    <% end %>
   </div>
 </div>

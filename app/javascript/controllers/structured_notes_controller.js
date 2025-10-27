@@ -76,35 +76,39 @@ export default class extends Controller {
     this.updateStrikeLines();
   }
 
-  generatePriceInputs(tenor) {
-    this.priceInputsTarget.innerHTML = '';
-    for (let month = 0; month <= tenor; month++) {
-      const monthDiv = document.createElement('div');
-      monthDiv.className = 'flex flex-wrap';
+ generatePriceInputs(tenor) {
+  // clear all columns
+  const cols = this.priceInputsTarget.querySelectorAll('[data-stock-col]');
+  cols.forEach(col => (col.innerHTML = ''));
 
-      for (let stock = 1; stock <= 4; stock++) {
-        const inputContainer = document.createElement('div');
-        inputContainer.className = 'py-2 px-1 w-full md:w-1/4';
+  for (let month = 0; month <= tenor; month++) {
+    for (let stock = 1; stock <= 4; stock++) {
+      const col = this.priceInputsTarget.querySelector(`[data-stock-col="${stock}"]`);
+      if (!col) continue;
 
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.placeholder = month === 0
-          ? `Underlying ${stock} Start Price`
-          : `Month ${month}, Underlying ${stock} Price`;
-        input.className = 'appearance-none block w-full bg-gray-100 text-gray-700 border border-gray-200 rounded py-1 px-2 leading-tight focus:outline-none focus:bg-white focus:border-gray-500';
-        input.dataset.month = month;
-        input.dataset.stock = stock;
-        input.step = "0.01";
-        input.min = "0"; // no negative prices
-        input.addEventListener('input', (event) => this.updateStockPrice(event));
+      const wrapper = document.createElement('div');
 
-        inputContainer.appendChild(input);
-        monthDiv.appendChild(inputContainer);
-      }
+      const label = document.createElement('label');
+      label.className = 'block text-[11px] text-gray-400';
+      label.textContent = `Month ${month}`;
 
-      this.priceInputsTarget.appendChild(monthDiv);
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.step = '0.01';
+      input.min = '0';
+      input.placeholder = month === 0 ? `Start Price` : `Price`;
+      input.className = 'appearance-none block w-full bg-gray-100 text-gray-700 border border-gray-200 rounded py-1 px-2 leading-tight focus:outline-none focus:bg-white focus:border-gray-500';
+      input.dataset.month = month;
+      input.dataset.stock = stock;
+      input.addEventListener('input', (event) => this.updateStockPrice(event));
+
+      wrapper.appendChild(label);
+      wrapper.appendChild(input);
+      col.appendChild(wrapper);
     }
   }
+}
+
 
   updateStockPrice(event) {
     const month = parseInt(event.target.dataset.month, 10);
