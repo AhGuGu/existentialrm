@@ -5,12 +5,13 @@ export default class extends Controller {
     "chart",
     "tenor", "capital", "putStrikePercentage", "priceInputs", "outcomeDisplay",
     "payoutPercentage", "underlying1StartPrice", "underlying2StartPrice",
-    "underlying3StartPrice", "underlying4StartPrice", "monthlyPayoutDisplay"
+    "underlying3StartPrice", "underlying4StartPrice", "monthlyPayoutDisplay", "underlyingName"
   ];
 
   connect() {
     this.initializeChart();
     this.tenorValueChanged();
+    this.updateDatasetLabels();
     this.updateStrikeLines()
   }
 
@@ -76,38 +77,42 @@ export default class extends Controller {
     this.updateStrikeLines();
   }
 
- generatePriceInputs(tenor) {
-  // clear all columns
-  const cols = this.priceInputsTarget.querySelectorAll('[data-stock-col]');
-  cols.forEach(col => (col.innerHTML = ''));
+generatePriceInputs(tenor) {
+  // Clear all stock rows
+  const rows = this.priceInputsTarget.querySelectorAll('[data-stock-row]');
+  rows.forEach(row => (row.innerHTML = ''));
 
+  // For each month, append a small input block horizontally into each stock row
   for (let month = 0; month <= tenor; month++) {
     for (let stock = 1; stock <= 4; stock++) {
-      const col = this.priceInputsTarget.querySelector(`[data-stock-col="${stock}"]`);
-      if (!col) continue;
+      const row = this.priceInputsTarget.querySelector(`[data-stock-row="${stock}"]`);
+      if (!row) continue;
 
-      const wrapper = document.createElement('div');
+      // Horizontal cell (fixed narrow width so many months fit in a row)
+      const cell = document.createElement('div');
+      cell.className = 'inline-flex flex-col w-28'; // ~112px
 
       const label = document.createElement('label');
-      label.className = 'block text-[11px] text-gray-400';
+      label.className = 'text-[11px] text-gray-400 mb-1';
       label.textContent = `Month ${month}`;
 
       const input = document.createElement('input');
       input.type = 'number';
       input.step = '0.01';
       input.min = '0';
-      input.placeholder = month === 0 ? `Start Price` : `Price`;
-      input.className = 'appearance-none block w-full bg-gray-100 text-gray-700 border border-gray-200 rounded py-1 px-2 leading-tight focus:outline-none focus:bg-white focus:border-gray-500';
+      input.placeholder = month === 0 ? 'Start' : 'Price';
+      input.className = 'w-full bg-gray-100 text-gray-700 border border-gray-200 rounded p-1 text-sm focus:outline-none focus:bg-white focus:border-gray-500';
       input.dataset.month = month;
       input.dataset.stock = stock;
       input.addEventListener('input', (event) => this.updateStockPrice(event));
 
-      wrapper.appendChild(label);
-      wrapper.appendChild(input);
-      col.appendChild(wrapper);
+      cell.appendChild(label);
+      cell.appendChild(input);
+      row.appendChild(cell);
     }
   }
 }
+
 
 
   updateStockPrice(event) {
@@ -156,13 +161,14 @@ export default class extends Controller {
   const tenor = parseInt(this.tenorTarget.value || 1, 10);
   const points = Math.max(1, (tenor || 1) + 1); // Month 0..tenor
   const strikePct = Math.max(0, parseFloat(this.putStrikePercentageTarget.value || 0)) / 100;
+  const names = this.getUnderlyingNames();
 
   // Read current Month 0 prices from each underlying dataset.
   const startPrices = this.chart.data.datasets.slice(0, 4).map(ds => parseFloat(ds.data?.[0] || 0));
 
   // Build four dashed strike datasets, one for each underlying.
   const strikeDatasets = startPrices.map((p0, i) =>
-    this.buildStrikeDataset(i + 1, p0 * strikePct, points)
+  this.buildStrikeDataset(i, names[i], p0 * strikePct, points)
   );
 
   // Keep only the first 4 (your underlying) datasets, then append the strike datasets.
@@ -178,21 +184,60 @@ export default class extends Controller {
 }
 
 // Create a single dashed strike dataset for the given underlying index.
-buildStrikeDataset(underlyingIndex, yValue, points) {
+
+  buildStrikeDataset(uindex, name, yValue, points) {
   const data = Array(points).fill(Math.max(0, yValue)); // flat line across tenor
-  const color = this.strikeColorFor(underlyingIndex);
+  const color = this.strikeColorFor(uindex + 1);
 
   return {
-    label: `U${underlyingIndex} Strike`,
+    label: `${name || `Underlying ${uindex + 1}`} Strike`,
     data,
     borderColor: color,
     borderDash: [6, 4],
     borderWidth: 1.5,
     pointRadius: 0,
     fill: false,
-    tension: 0
+    tension: 0,
+    _isStrike: true,  // internal flags used in updateDatasetLabels
+   _uindex:  uindex
   };
 }
+
+// Read current names in order; fallback to "Underlying N"
+getUnderlyingNames() {
+  const names = [];
+  // underlyingNameTargets are in DOM order: 1..4
+  this.underlyingNameTargets.forEach((el, idx) => {
+    const v = (el.value || "").trim();
+    names.push(v.length ? v : `Underlying ${idx + 1}`);
+  });
+  // ensure length 4 even if some are missing in DOM
+  while (names.length < 4) names.push(`Underlying ${names.length + 1}`);
+  return names.slice(0, 4);
+}
+
+// Update the legend labels for the 4 price datasets.
+updateDatasetLabels() {
+  if (!this.chart) return;
+  const names = this.getUnderlyingNames();
+
+  // first 4 datasets are your price series
+  for (let i = 0; i < 4 && i < this.chart.data.datasets.length; i++) {
+    this.chart.data.datasets[i].label = names[i];
+  }
+
+  // also rename strike datasets if they already exist (after index 4)
+  for (let i = 4; i < this.chart.data.datasets.length; i++) {
+    const ds = this.chart.data.datasets[i];
+    // we tagged strike datasets with `ds._isStrike = true` (see buildStrikeDataset below)
+    if (ds && ds._isStrike && typeof ds._uindex === "number") {
+      ds.label = `${names[ds._uindex]} Strike`;
+    }
+  }
+
+  this.chart.update();
+}
+
 
 // Use a faint version of each underlying’s color for the strike line
 strikeColorFor(i) {

@@ -53,33 +53,28 @@
           <div data-structured-notes-target="outcomeDisplay"
                class="text-sm text-emerald-700 mb-3"></div>
 
-          <!-- Dynamic price inputs + per-stock name fields -->
-<div data-structured-notes-target="priceInputs" class="pt-2">
-  <div class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-    <% 1.upto(4) do |stock| %>
-      <section class="rounded-xl bg-white/5 border border-white/10">
-        <header class="px-3 pt-2 pb-1">
-          <div class="flex items-center justify-between gap-2">
-            <p class="font-semibold text-sm">Stock <%= stock %></p>
-          </div>
-          <!-- Underlying name (persists to structured_note.underlyingX) -->
-          <div class="mt-2">
-            <%= f.label :"underlying#{stock}", "Name", class: "block text-[11px] text-gray-400 mb-1" %>
-            <%= f.text_field :"underlying#{stock}",
-                  placeholder: "e.g. AAPL",
-                  class: "w-full border rounded-md bg-transparent px-2 py-1 text-sm" ,
-                  data: { "structured-notes-target": "underlyingName" } %>
-          </div>
-        </header>
+<!-- Dynamic price inputs: per stock = name row + horizontal month inputs row -->
+<div data-structured-notes-target="priceInputs" class="pt-2 space-y-3">
+  <% 1.upto(4) do |stock| %>
+    <section class="rounded-xl bg-white/5 border border-white/10 p-3">
+      <!-- Name row -->
+      <div class="mb-2">
+        <%= f.label :"underlying#{stock}", "Stock #{stock} Name", class: "block text-[11px] text-gray-400 mb-1" %>
+        <%= f.text_field :"underlying#{stock}",
+              placeholder: "e.g. AAPL",
+              class: "w-full border rounded-md bg-transparent px-2 py-1 text-sm",
+              data: { "structured-notes-target": "underlyingName",
+                      action: "input->structured-notes#updateDatasetLabels input->structured-notes#updateStrikeLines" } %>
+      </div>
 
-        <!-- JS will inject Month 0..tenor price inputs for this stock -->
-        <div class="px-3 pb-3 pt-2 max-h-64 overflow-y-auto space-y-2"
-             data-stock-col="<%= stock %>">
-          <!-- Populated by Stimulus (generatePriceInputs) -->
+      <!-- Prices row (Month 0..tenor) — injected horizontally by JS -->
+      <div class="overflow-x-auto">
+        <div class="flex gap-2 items-start w-6" data-stock-row="<%= stock %>">
+          <!-- JS injects: small blocks for Month 0..N laid out horizontally -->
         </div>
-      </section>
-    <% end %>
-  </div>
+      </div>
+    </section>
+  <% end %>
 </div>
 
 
