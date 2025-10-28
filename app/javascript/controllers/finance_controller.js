@@ -20,11 +20,14 @@ export default class extends Controller {
     if (this.portfolioId) {
       const insuranceData = await this.fetchInsuranceData();
       const bondData      = await this.fetchBondData();
+      const notesData     = await this.fetchStructuredNotesData();
       this.insuranceData  = insuranceData;
       this.bondData       = bondData;
+      this.notesData      = notesData;
     } else {
       this.insuranceData = [];
       this.bondData      = [];
+      this.notesData     = [];
     }
     this.initializeChart();
   }
@@ -57,14 +60,56 @@ export default class extends Controller {
     }
   }
 
+  // Sum all structured note payouts by year (points = years+1)
+calculateStructuredNotesPayoutsPerYear(points) {
+  const totals = new Array(points).fill(0);
+  (this.notesData || []).forEach(note => {
+    const series = this.calculateSingleNotePayoutsPerYear(note, points);
+    for (let i = 0; i < points; i++) totals[i] += series[i] || 0;
+  });
+  return totals;
+}
+
+// Per note: distribute monthly payout across years (tenor months)
+calculateSingleNotePayoutsPerYear(note, points) {
+  const payouts = new Array(points).fill(0);
+  const capital = parseFloat(note.capital || 0);
+  const annualP = parseFloat(note.payout_percentage || 0) / 100;
+
+  if (capital <= 0 || annualP <= 0) return payouts;
+
+  // Convert annual payout % to monthly payout
+  const monthlyPayout = (capital * annualP) / 12.0;
+  // 12 months per year — aggregate into yearly points
+  const yearlyPayout = monthlyPayout * 12; // simple model: constant across years
+
+  for (let i = 0; i < points; i++) payouts[i] = yearlyPayout;
+  return payouts;
+}
+
+createStructuredNoteDatasets(notes, points) {
+  return (notes || []).map((note, idx) => ({
+    label: (note.name && note.name.length ? note.name : `Structured Note #${note.id || idx+1}`),
+    data: this.calculateSingleNotePayoutsPerYear(note, points),
+    borderColor: this.getRandomColor(),
+    fill: false,
+    tension: 0.1
+  }));
+}
+
+
   initializeChart() {
     const ctx = this.chartTarget.getContext("2d");
     const financialData     = this.calculateChartData();                    // length = years + 1
     const insuranceDatasets = this.createInsuranceDatasets(this.insuranceData, financialData.length);
     const bondDatasets      = this.createBondDatasets(this.bondData,      financialData.length);
+    const notesDatasets     = this.createStructuredNoteDatasets(this.notesData, financialData.length);
 
     if (this.financeChart) this.financeChart.destroy();
-    this.financeChart = new Chart(ctx, this.chartConfig(financialData, [...insuranceDatasets, ...bondDatasets]));
+    this.financeChart = new Chart(ctx, this.chartConfig(
+   financialData,
+   [...insuranceDatasets, ...bondDatasets, ...notesDatasets]
+ ));
   }
 
   chartConfig(financialData, combinedDatasets) {
@@ -97,6 +142,7 @@ export default class extends Controller {
 
     const points = years + 1; // index 0..years
     const insurancePayoutsPerYear = this.calculateTotalInsurancePayoutsPerYear(points);
+    const notePayoutsPerYear      = this.calculateStructuredNotesPayoutsPerYear(points);
 
     let currentSavings = savings;
     const data = [];
@@ -106,7 +152,9 @@ export default class extends Controller {
         continue;
       }
       const inflatedExpenses = baseExpenses * Math.pow(1 + inflationRate, year - 1);
-      const netIncome = income - inflatedExpenses + (insurancePayoutsPerYear[year] || 0);
+       const netIncome = income - inflatedExpenses
+                   + (insurancePayoutsPerYear[year] || 0)
+                   + (notePayoutsPerYear[year]      || 0);
       currentSavings += netIncome;
       data.push(currentSavings);
     }
@@ -182,6 +230,14 @@ export default class extends Controller {
       .then(response => response.json())
       .catch(error => { console.error("Error fetching insurance data:", error); return []; });
   }
+
+  fetchStructuredNotesData() {
+  if (!this.portfolioId) return Promise.resolve([]);
+  return fetch(`/portfolios/${this.portfolioId}/structured_notes.json`)
+    .then(r => r.json())
+    .catch(e => { console.error("Error fetching structured notes:", e); return []; });
+}
+
 
   getRandomColor() {
     return `#${Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0')}`;

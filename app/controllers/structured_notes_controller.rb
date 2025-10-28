@@ -5,6 +5,10 @@ class StructuredNotesController < ApplicationController
 
   def index
     @structured_notes = @portfolio.structured_notes.order(created_at: :desc)
+    respond_to do |format|
+    format.html
+    format.json { render json: @structured_notes.as_json(only: %i[id name capital payout_percentage tenor underlying1 underlying2 underlying3 underlying4]) }
+  end
   end
 
   def show; end

@@ -86,6 +86,36 @@
             <p class="text-sm text-gray-500">No portfolio or insurances found.</p>
           <% end %>
         </div>
+
+        <!-- Structured notes cards / info -->
+<div class="mt-4 bg-white/5 rounded-xl p-3">
+  <h2 class="text-lg font-semibold mb-3">Your Structured Notes</h2>
+  <% if user_signed_in? && @portfolio.present? && @portfolio.structured_notes.any? %>
+    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <% @portfolio.structured_notes.each do |sn| %>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+          <p class="font-semibold mb-1"><%= sn.name.presence || "Structured Note ##{sn.id}" %></p>
+          <dl class="text-sm grid grid-cols-2 gap-x-4 gap-y-1">
+            <dt class="text-gray-500">Capital</dt>
+            <dd>$<%= number_with_precision(sn.capital, precision: 2) %></dd>
+
+            <dt class="text-gray-500">Annual %</dt>
+            <dd><%= number_with_precision(sn.payout_percentage, precision: 2) %>%</dd>
+
+            <dt class="text-gray-500">Tenor</dt>
+            <dd><%= sn.tenor %> mo</dd>
+          </dl>
+          <div class="mt-2 text-xs text-gray-500">
+            <%= [sn.underlying1, sn.underlying2, sn.underlying3, sn.underlying4].compact_blank.join(" • ") %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-sm text-gray-500">No structured notes yet.</p>
+  <% end %>
+</div>
+
       </div>
     </div>
   </div>
