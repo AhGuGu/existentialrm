@@ -189,6 +189,8 @@ export default class extends Controller {
 
   chartOptions() {
     return {
+      responsive: true,
+      maintainAspectRatio: false,
       scales: {
         y: {
           beginAtZero: true,
