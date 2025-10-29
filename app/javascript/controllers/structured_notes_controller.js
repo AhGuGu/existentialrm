@@ -12,7 +12,8 @@ export default class extends Controller {
     this.initializeChart();
     this.tenorValueChanged();
     this.updateDatasetLabels();
-    this.updateStrikeLines()
+    this.updateStrikeLines();
+    this.addMonthlyPayoutDataset();
   }
 
   initializeChart() {
@@ -35,6 +36,7 @@ export default class extends Controller {
 
   tenorValueChanged() {
     const tenor = parseInt(this.tenorTarget.value || 1, 10);
+    this.addMonthlyPayoutDataset();
     this.generatePriceInputs(tenor);
     this.updateChartLabels(tenor);
     this.updateStrikeLines();
@@ -113,8 +115,40 @@ generatePriceInputs(tenor) {
   }
 }
 
+addMonthlyPayoutDataset() {
+  if (!this.chart) return;
 
+  const tenor   = Math.max(1, parseInt(this.tenorTarget?.value || "1", 10));
+  const capital = parseFloat(this.capitalTarget?.value || "0");
+  const pct     = parseFloat(this.payoutPercentageTarget?.value || "0");
+  const monthly = (capital * (pct / 100)) / 12.0;
 
+  const points = tenor + 1; // Month 0..tenor
+  // Labels aligned to points
+  this.chart.data.labels = Array.from({ length: points }, (_, i) => `Month ${i}`);
+
+  // Build series: Month 0 = 0, Month 1..tenor = monthly
+  const series = Array(points).fill(0);
+  for (let i = 1; i <= tenor; i++) series[i] = monthly;
+
+  // Remove old Monthly Payout dataset (if present)
+  this.chart.data.datasets = (this.chart.data.datasets || []).filter(ds => ds._isMonthlyPayout !== true);
+
+  // Push the new one
+  this.chart.data.datasets.push({
+    label: "Monthly Payout",
+    data: series,
+    borderColor: "#22d3ee",
+    borderWidth: 2,
+    pointRadius: 0,
+    tension: 0,
+    fill: false,
+    borderDash: [4, 3],
+    _isMonthlyPayout: true
+  });
+
+  this.chart.update();
+}
   updateStockPrice(event) {
     const month = parseInt(event.target.dataset.month, 10);
     const stock = parseInt(event.target.dataset.stock, 10);
@@ -153,6 +187,7 @@ generatePriceInputs(tenor) {
     const annualPayoutPercentage = parseFloat(this.payoutPercentageTarget.value || 0);
     const monthlyPayout = (capital * annualPayoutPercentage / 100) / 12;
     this.monthlyPayoutDisplayTarget.textContent = `Monthly Payout: $${monthlyPayout.toFixed(2)}`;
+    this.addMonthlyPayoutDataset();
   }
 
   updateStrikeLines() {
@@ -179,7 +214,7 @@ generatePriceInputs(tenor) {
   if (!this.chart.data.labels || this.chart.data.labels.length !== points) {
     this.chart.data.labels = Array.from({ length: points }, (_, i) => `Month ${i}`);
   }
-
+this.addMonthlyPayoutDataset();
   this.chart.update();
 }
 

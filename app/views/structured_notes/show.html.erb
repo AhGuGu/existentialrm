@@ -1,18 +1,101 @@
-<p class="notice"><%= notice %></p>
+<!-- app/views/structured_notes/show.html.erb -->
+<div class="min-h-screen flex flex-col">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex-1">
+    <p class="mb-3 text-sm text-emerald-600"><%= notice %></p>
 
-<%= render @structured_note %>
+    <div class="grid gap-4 lg:grid-cols-12 auto-rows-min"
+         data-controller="structured-note-show"
+         data-structured-note-show-capital-value="<%= @structured_note.capital %>"
+         data-structured-note-show-payout-percentage-value="<%= @structured_note.payout_percentage %>"
+         data-structured-note-show-tenor-value="<%= @structured_note.tenor %>">
 
-<div class="mt-4 space-x-2">
-  <%= link_to "Edit this structured note",
-              edit_portfolio_structured_note_path(@portfolio, @structured_note),
-              class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+      <!-- LEFT PANEL: Details -->
+      <div class="lg:col-span-3 space-y-4 lg:sticky lg:top-4 self-start
+                  max-h-[calc(100vh-2rem)] overflow-y-auto bg-white/5 rounded-xl p-4">
 
-  <%= button_to "Destroy this structured note",
-                portfolio_structured_note_path(@portfolio, @structured_note),
-                method: :delete,
-                class: "rounded-lg py-3 px-5 bg-gray-100 font-medium inline-block" %>
+        <div class="flex items-start justify-between">
+          <h1 class="text-xl font-semibold">
+            <%= @structured_note.name.presence || "Structured Note ##{@structured_note.id}" %>
+          </h1>
+          <div class="flex gap-2">
+            <%= link_to "Edit",
+                        edit_portfolio_structured_note_path(@portfolio, @structured_note),
+                        class: "rounded-md bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-amber-500" %>
+            <%= button_to "Delete",
+                          portfolio_structured_note_path(@portfolio, @structured_note),
+                          method: :delete,
+                          data: { confirm: "Delete this structured note?" },
+                          class: "rounded-md bg-rose-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-rose-500" %>
+          </div>
+        </div>
 
-  <%= link_to "Back to Structured Notes",
-              portfolio_structured_notes_path(@portfolio),
-              class: "rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+        <!-- Saved Values -->
+        <div class="space-y-3 text-sm mt-2">
+          <div>
+            <p class="text-gray-400 text-xs">Capital</p>
+            <p class="text-white font-semibold">$<%= number_with_precision(@structured_note.capital, precision: 2) %></p>
+          </div>
+
+          <div>
+            <p class="text-gray-400 text-xs">Annual Payout (%)</p>
+            <p class="text-white font-semibold"><%= number_with_precision(@structured_note.payout_percentage, precision: 2) %>%</p>
+          </div>
+
+          <div>
+            <p class="text-gray-400 text-xs">Tenor (months)</p>
+            <p class="text-white font-semibold"><%= @structured_note.tenor %></p>
+          </div>
+
+          <div>
+            <p class="text-gray-400 text-xs">Put Strike (%)</p>
+            <p class="text-white font-semibold"><%= number_with_precision(@structured_note.put_strike, precision: 2) %>%</p>
+          </div>
+        </div>
+
+        <div class="pt-3">
+          <%= link_to "Back to Structured Notes",
+                      portfolio_structured_notes_path(@portfolio),
+                      class: "block text-center rounded-md bg-gray-700 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-600" %>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Chart -->
+      <div class="lg:col-span-9 min-w-0 flex flex-col gap-4">
+        <div class="relative w-full h-[340px] sm:h-[460px] lg:h-[560px] xl:h-[660px] bg-white/5 rounded-xl p-6">
+          <canvas data-structured-note-show-target="chart" class="absolute inset-0 w-full h-full"></canvas>
+        </div>
+
+        <!-- Meta Data -->
+        <div class="bg-white/5 rounded-xl p-4">
+          <h2 class="text-lg font-semibold mb-2">Details</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+            <div>
+              <dt class="text-gray-500">Capital</dt>
+              <dd>$<%= number_with_precision(@structured_note.capital, precision: 2) %></dd>
+            </div>
+            <div>
+              <dt class="text-gray-500">Annual Payout %</dt>
+              <dd><%= number_with_precision(@structured_note.payout_percentage, precision: 2) %>%</dd>
+            </div>
+            <div>
+              <dt class="text-gray-500">Tenor (months)</dt>
+              <dd><%= @structured_note.tenor %></dd>
+            </div>
+            <div>
+              <dt class="text-gray-500">Put Strike %</dt>
+              <dd><%= number_with_precision(@structured_note.put_strike, precision: 2) %>%</dd>
+            </div>
+            <div class="sm:col-span-2 lg:col-span-3">
+              <dt class="text-gray-500">Underlyings</dt>
+              <dd class="mt-1">
+                <%= [@structured_note.underlying1, @structured_note.underlying2, @structured_note.underlying3, @structured_note.underlying4]
+                      .compact_blank.join(" • ")
+                      .presence || "-" %>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

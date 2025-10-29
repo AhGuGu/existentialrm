@@ -1,8 +1,56 @@
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">Editing structured note</h1>
+<!-- app/views/structured_notes/edit.html.erb -->
+<div class="min-h-screen flex flex-col">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex-1">
 
-  <%= render "form", structured_note: @structured_note %>
+    <div class="grid gap-4 lg:grid-cols-12 auto-rows-min">
+      
+      <!-- LEFT: info panel -->
+      <div class="lg:col-span-3 min-w-0 flex flex-col gap-4">
+        <div class="bg-white/5 rounded-xl p-4 space-y-3">
+          <h2 class="text-lg font-semibold mb-1">Editing a Structured Note</h2>
+          <p class="text-sm text-gray-300">
+            This page lets you update the details of your structured note.
+            Once saved, your portfolio cashflow chart and structured notes
+            index will reflect the latest payout values.
+          </p>
 
-  <%= link_to "Show this structured note", @portfolio_structured_note, class: "ml-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
-  <%= link_to "Back to structured notes", portfolio_structured_notes_path, class: "ml-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <h3 class="text-sm font-semibold mb-2 text-gray-200">Quick Tips</h3>
+            <ul class="list-disc list-inside text-sm text-gray-300 space-y-1">
+              <li><strong>Capital × Annual % ÷ 12</strong> gives your monthly payout.</li>
+              <li>Payouts begin from <strong>Month 1</strong> (Month 0 = 0).</li>
+              <li>Save changes to refresh your charts.</li>
+            </ul>
+          </div>
+
+          <div class="mt-4 space-y-2">
+            <%= link_to "Back to Structured Notes",
+                        portfolio_structured_notes_path(@portfolio),
+                        class: "block text-center rounded-md bg-gray-700 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-gray-600" %>
+            <%= link_to "Show this Structured Note",
+                        portfolio_structured_note_path(@portfolio, @structured_note),
+                        class: "block text-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500" %>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: edit form -->
+      <div class="lg:col-span-9 space-y-3 bg-white/5 rounded-xl p-4 lg:sticky lg:top-4 self-start max-h-[calc(100vh-2rem)] overflow-y-auto">
+        <h1 class="text-2xl font-semibold mb-3">Edit Structured Note</h1>
+
+        <%= render "form", structured_note: @structured_note %>
+
+        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+          <%= link_to "Show",
+                      portfolio_structured_note_path(@portfolio, @structured_note),
+                      class: "flex-1 text-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500" %>
+
+          <%= link_to "Back",
+                      portfolio_structured_notes_path(@portfolio),
+                      class: "flex-1 text-center rounded-md bg-gray-700 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-600" %>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </div>
