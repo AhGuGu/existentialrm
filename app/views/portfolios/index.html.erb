@@ -55,8 +55,8 @@
           <% if user_signed_in? && @portfolio&.persisted? %>
             <%= link_to 'Insurance Policies', portfolio_insurances_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %>
             <%= link_to 'Structured Notes',  portfolio_structured_notes_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %>
-            <%= link_to 'Bonds',             portfolio_bonds_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %>
-            <%= link_to 'Unit Trusts',       portfolio_unit_trusts_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %>
+            <!-- <%= link_to 'Bonds',             portfolio_bonds_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %> -->
+            <!-- <%= link_to 'Unit Trusts',       portfolio_unit_trusts_path(@portfolio), class: "block text-center rounded-md bg-green-600 px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-green-500" %> -->
           <% else %>
             <p class="text-sm text-gray-500">You need to create a portfolio first.</p>
           <% end %>
