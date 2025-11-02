@@ -1,16 +1,112 @@
-<div class="mx-auto md:w-2/3 w-full flex">
-  <div class="mx-auto">
-    <% if notice.present? %>
-      <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
-    <% end %>
-    <div class="min-w-full">
-    <%= render @insurance %>
- 
-    <%= link_to "Edit this insurance", edit_portfolio_insurance_path(@portfolio, @insurance), class: "rounded-md bg-green-600 px-3 py-3 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 m-1" %>
-    <div class="inline-block">
-      <%= button_to "Destroy this insurance", portfolio_insurance_path(@portfolio, @insurance), method: :delete, class: "rounded-md bg-green-600 px-3 py-3 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 m-1" %>
-    </div>
-    <%= link_to "Back to insurances", portfolio_insurances_path, class: "rounded-md bg-green-600 px-3 py-3 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 m-1" %>
+<!-- app/views/insurances/show.html.erb -->
+<div class="min-h-screen flex flex-col">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex-1">
+
+    <div class="grid gap-4 lg:grid-cols-12 auto-rows-min"
+         data-controller="insurances-show">
+
+      <!-- JSON island for this insurance -->
+      <script type="application/json" data-insurances-show-target="payload">
+        <%= raw({
+          id: @insurance.id,
+          name: @insurance.name,
+          payout_amount: @insurance.payout_amount,
+          payout_duration: @insurance.payout_duration,
+          payout_mode: @insurance.payout_mode,
+          payout_start: (@insurance.respond_to?(:payout_start) ? @insurance.payout_start : nil)
+        }.to_json) %>
+      </script>
+
+      <!-- LEFT: details -->
+      <div class="lg:col-span-3 min-w-0 flex flex-col gap-4">
+        <% if notice.present? %>
+          <p id="notice" class="py-2 px-3 bg-emerald-100/20 text-emerald-300 border border-emerald-300/30 rounded-lg">
+            <%= notice %>
+          </p>
+        <% end %>
+
+        <div class="bg-white/5 rounded-xl p-4 space-y-3">
+          <h2 class="text-lg font-semibold">Insurance Details</h2>
+
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <dl class="text-sm grid grid-cols-2 gap-x-4 gap-y-2">
+              <dt class="text-gray-300">Name</dt>
+              <dd><%= @insurance.name.presence || "Insurance ##{@insurance.id}" %></dd>
+
+              <dt class="text-gray-300">Payout Mode</dt>
+              <dd><%= @insurance.payout_mode.presence || "-" %></dd>
+
+              <dt class="text-gray-300">Payout Amount</dt>
+              <dd>$<%= number_with_precision(@insurance.payout_amount, precision: 2) %></dd>
+
+              <dt class="text-gray-300">Duration (years)</dt>
+              <dd><%= @insurance.payout_duration %></dd>
+
+              <% if @insurance.respond_to?(:payout_start) %>
+                <dt class="text-gray-300">Payout Start</dt>
+                <dd><%= @insurance.payout_start&.to_date || "-" %></dd>
+              <% end %>
+            </dl>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <%= link_to "Edit this insurance",
+                        edit_portfolio_insurance_path(@portfolio, @insurance),
+                        class: "text-center rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500" %>
+
+            <%= button_to "Destroy this insurance",
+                          portfolio_insurance_path(@portfolio, @insurance),
+                          method: :delete,
+                          data: { confirm: "Delete this insurance?" },
+                          class: "text-center rounded-md bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-500" %>
+
+            <%= link_to "Back to Insurances",
+                        portfolio_insurances_path(@portfolio),
+                        class: "text-center rounded-md bg-gray-700 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-600" %>
+          </div>
+        </div>
+      </div>
+
+<!-- RIGHT PANEL: Chart + Meta (replace your current right panel with this) -->
+<div class="lg:col-span-9 min-w-0 flex flex-col gap-4">
+  <!-- Chart -->
+  <div class="relative w-full h-[340px] sm:h-[460px] lg:h-[560px] xl:h-[660px] bg-white/5 rounded-xl p-6">
+    <canvas data-insurances-show-target="chart" class="absolute inset-0 w-full h-full"></canvas>
   </div>
-</div>
+
+  <!-- Meta Data -->
+  <div class="bg-white/5 rounded-xl p-4">
+    <h2 class="text-lg font-semibold mb-2">Details</h2>
+    <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-2 text-sm">
+      <div>
+        <dt class="text-gray-500">Name</dt>
+        <dd><%= @insurance.name.presence || "Insurance ##{@insurance.id}" %></dd>
+      </div>
+      <div>
+        <dt class="text-gray-500">Payout Mode</dt>
+        <dd><%= @insurance.payout_mode.presence || "-" %></dd>
+      </div>
+      <div>
+        <dt class="text-gray-500">Payout Amount</dt>
+        <dd>$<%= number_with_precision(@insurance.payout_amount, precision: 2) %></dd>
+      </div>
+      <div>
+        <dt class="text-gray-500">Duration (years)</dt>
+        <dd><%= @insurance.payout_duration %></dd>
+      </div>
+      <% if @insurance.respond_to?(:payout_start) %>
+        <div>
+          <dt class="text-gray-500">Payout Start</dt>
+          <dd><%= @insurance.payout_start&.to_date || "-" %></dd>
+        </div>
+      <% end %>
+      <!-- Full-width row if you want to add notes/description later -->
+      <% if @insurance.respond_to?(:notes) && @insurance.notes.present? %>
+        <div class="sm:col-span-2 lg:col-span-3">
+          <dt class="text-gray-500">Notes</dt>
+          <dd class="mt-1"><%= @insurance.notes %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </div>
 </div>

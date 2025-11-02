@@ -46,6 +46,19 @@
             <%= form.number_field :inflation, in: 0..20, step: 0.01, class:"w-full border rounded-lg bg-transparent p-2 my-2", data: { finance_target: "inflationInput", action: "input->finance#updateChart" } %>
           </div>
 
+          <!-- Extend payouts toggle -->
+<div class="mt-2 flex items-center gap-2 p-2">
+  <input
+    id="extend_payouts"
+    type="checkbox"
+    class="h-4 w-4 rounded border-gray-300"
+    data-finance-target="extendPayouts"
+    data-action="change->finance#updateChart" />
+  <label for="extend_payouts" class="text-sm text-gray-200">
+    Project existing payouts to the end
+  </label>
+</div>
+
           <%= form.submit "Save Chart",
                 class:"w-full flex justify-center rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600" %>
         <% end %>

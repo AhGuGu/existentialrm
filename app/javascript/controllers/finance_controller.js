@@ -1,265 +1,301 @@
+// app/javascript/controllers/finance_controller.js
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = [
-    "chart",
-    "incomeSlider", "incomeInput",
-    "expensesSlider", "expensesInput",
-    "savingsSlider", "savingsInput",
-    "number_of_yearsSlider", "number_of_yearsInput",
-    "inflationSlider", "inflationInput"
-  ];
+ static targets = [
+  "chart",
+  "incomeSlider", "incomeInput",
+  "expensesSlider", "expensesInput",
+  "savingsSlider", "savingsInput",
+  "number_of_yearsSlider", "number_of_yearsInput",
+  "inflationSlider", "inflationInput",
+  "extendPayouts" 
+];
 
   connect() {
     this.portfolioId = this.data.get("portfolio-id");
-    this.userAge     = parseInt(this.data.get("user-age") || "0", 10); // NEW: read user age
+    this.userAge     = parseInt(this.data.get("user-age") || "0", 10);
     this.fetchAndInitialize();
   }
 
   async fetchAndInitialize() {
+    this.insuranceData      = [];
+    this.structuredNotes    = [];
+    this.bondData           = [];
+
     if (this.portfolioId) {
-      const insuranceData = await this.fetchInsuranceData();
-      const bondData      = await this.fetchBondData();
-      const notesData     = await this.fetchStructuredNotesData();
-      this.insuranceData  = insuranceData;
-      this.bondData       = bondData;
-      this.notesData      = notesData;
-    } else {
-      this.insuranceData = [];
-      this.bondData      = [];
-      this.notesData     = [];
+      [this.insuranceData, this.structuredNotes, this.bondData] = await Promise.all([
+        this.fetchJSON(`/portfolios/${this.portfolioId}/insurances.json`),        // expected: [{name, payout_amount, payout_duration, payout_mode?, payout_start?}, ...]
+        this.fetchJSON(`/portfolios/${this.portfolioId}/structured_notes.json`),  // expected: [{name, capital, payout_percentage, tenor?(months)}, ...]
+        this.fetchJSON(`/portfolios/${this.portfolioId}/bonds.json`)              // expected: [{name, start_date, maturity_date, norminal_amount, coupon_amount}, ...]
+      ]);
     }
     this.initializeChart();
   }
 
-  async fetchBondData() {
-    if (!this.portfolioId) return Promise.resolve([]);
-    return fetch(`/portfolios/${this.portfolioId}/bonds.json`)
-      .then(r => r.json())
-      .catch(e => { console.error("Error fetching bond data:", e); return []; });
+  async fetchJSON(url) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+      return await r.json();
+    } catch (e) {
+      console.error("Fetch failed:", url, e);
+      return [];
+    }
   }
 
   updateChart(event) {
     if (event) event.preventDefault();
-    this.syncValues(event.target);
+    if (event?.target) this.syncValues(event.target);
+    // ensure inflation non-negative
+    if (this.inflationInputTarget && parseFloat(this.inflationInputTarget.value) < 0) {
+      this.inflationInputTarget.value = 0;
+      if (this.inflationSliderTarget) this.inflationSliderTarget.value = 0;
+    }
     this.initializeChart();
   }
 
   syncValues(target) {
-    if (target && target.name) {
-      const match = target.name.match(/\[(.*?)\]/);
-      let targetName = match ? match[1] : target.name;
-      const suffix = target.type === "range" ? "Input" : "Slider";
-      if (this[`${targetName}${suffix}Target`]) {
-        this[`${targetName}${suffix}Target`].value = target.value;
-      } else {
-        console.error(`No target found for ${targetName}${suffix}`);
-      }
-    } else {
-      console.error("Target or target name is undefined");
-    }
+    if (!target?.name) return;
+    const match = target.name.match(/\[(.*?)\]/);
+    const key = match ? match[1] : target.name;
+    const suffix = target.type === "range" ? "Input" : "Slider";
+    const mate = this[`${key}${suffix}Target`];
+    if (mate) mate.value = target.value;
   }
-
-  // Sum all structured note payouts by year (points = years+1)
-calculateStructuredNotesPayoutsPerYear(points) {
-  const totals = new Array(points).fill(0);
-  (this.notesData || []).forEach(note => {
-    const series = this.calculateSingleNotePayoutsPerYear(note, points);
-    for (let i = 0; i < points; i++) totals[i] += series[i] || 0;
-  });
-  return totals;
-}
-
-// Per note: distribute monthly payout across years (tenor months)
-calculateSingleNotePayoutsPerYear(note, points) {
-  const payouts = new Array(points).fill(0);
-  const capital = parseFloat(note.capital || 0);
-  const annualP = parseFloat(note.payout_percentage || 0) / 100;
-
-  if (capital <= 0 || annualP <= 0) return payouts;
-
-  // Convert annual payout % to monthly payout
-  const monthlyPayout = (capital * annualP) / 12.0;
-  // 12 months per year — aggregate into yearly points
-  const yearlyPayout = monthlyPayout * 12; // simple model: constant across years
-
-  for (let i = 0; i < points; i++) payouts[i] = yearlyPayout;
-  return payouts;
-}
-
-createStructuredNoteDatasets(notes, points) {
-  return (notes || []).map((note, idx) => ({
-    label: (note.name && note.name.length ? note.name : `Structured Note #${note.id || idx+1}`),
-    data: this.calculateSingleNotePayoutsPerYear(note, points),
-    borderColor: this.getRandomColor(),
-    fill: false,
-    tension: 0.1
-  }));
-}
-
 
   initializeChart() {
     const ctx = this.chartTarget.getContext("2d");
-    const financialData     = this.calculateChartData();                    // length = years + 1
-    const insuranceDatasets = this.createInsuranceDatasets(this.insuranceData, financialData.length);
-    const bondDatasets      = this.createBondDatasets(this.bondData,      financialData.length);
-    const notesDatasets     = this.createStructuredNoteDatasets(this.notesData, financialData.length);
+
+    const financialData = this.calculateChartData(); // years+1 points
+    const labels        = this.generateLabels(financialData.length);
+
+    const datasets = [
+      {
+        label: "Financial Projection",
+        data: financialData,
+        borderColor: "#4fd1c5", // teal-ish
+        tension: 0.1,
+        fill: false
+      },
+      ...this.createInsuranceDatasets(financialData.length),
+      ...this.createStructuredNoteDatasets(financialData.length),
+      ...this.createBondDatasets(financialData.length)
+    ];
 
     if (this.financeChart) this.financeChart.destroy();
-    this.financeChart = new Chart(ctx, this.chartConfig(
-   financialData,
-   [...insuranceDatasets, ...bondDatasets, ...notesDatasets]
- ));
-  }
-
-  chartConfig(financialData, combinedDatasets) {
-    return {
+    this.financeChart = new Chart(ctx, {
       type: "line",
-      data: {
-        labels: this.generateLabels(financialData.length), // NEW: labels aligned to data length
-        datasets: [
-          { label: "Financial Projection", data: financialData, borderColor: "rgb(75, 192, 192)", tension: 0.1 },
-          ...combinedDatasets
-        ]
-      },
+      data: { labels, datasets },
       options: this.chartOptions()
-    };
-  }
-
-  // NEW: label from current user's age
-  generateLabels(len) {
-    const startAge = Number.isFinite(this.userAge) ? this.userAge : 0;
-    return Array.from({ length: len }, (_, i) => `Age ${startAge + i}`);
-  }
-
-  // FIXED: return exactly years+1 points (Age N ... Age N+years)
-  calculateChartData() {
-    const years         = parseInt(this.number_of_yearsInputTarget.value || "0", 10);
-    const income        = parseFloat(this.incomeInputTarget.value || "0");
-    const baseExpenses  = parseFloat(this.expensesInputTarget.value || "0");
-    const savings       = parseFloat(this.savingsInputTarget.value || "0");
-    const inflationRate = parseFloat(this.inflationInputTarget.value || "0") / 100;
-
-    const points = years + 1; // index 0..years
-    const insurancePayoutsPerYear = this.calculateTotalInsurancePayoutsPerYear(points);
-    const notePayoutsPerYear      = this.calculateStructuredNotesPayoutsPerYear(points);
-
-    let currentSavings = savings;
-    const data = [];
-    for (let year = 0; year <= years; year++) {
-      if (year === 0) {                // initial point = starting savings at current age
-        data.push(currentSavings);
-        continue;
-      }
-      const inflatedExpenses = baseExpenses * Math.pow(1 + inflationRate, year - 1);
-       const netIncome = income - inflatedExpenses
-                   + (insurancePayoutsPerYear[year] || 0)
-                   + (notePayoutsPerYear[year]      || 0);
-      currentSavings += netIncome;
-      data.push(currentSavings);
-    }
-    return data;
-  }
-
-  calculateTotalInsurancePayoutsPerYear(points) {
-    const valid = Math.max(parseInt(points) || 0, 1);
-    const payoutsPerYear = new Array(valid).fill(0);
-    this.insuranceData.forEach(insurance => {
-      const series = this.calculateInsurancePayoutsOverTime(insurance, valid);
-      for (let i = 0; i < valid; i++) payoutsPerYear[i] += series[i] || 0;
     });
-    return payoutsPerYear;
-  }
-
-  createInsuranceDatasets(insurances, points) {
-    return insurances.map(insurance => ({
-      label: insurance.name,
-      data: this.calculateInsurancePayoutsOverTime(insurance, points),
-      borderColor: this.getRandomColor(),
-      fill: false,
-      tension: 0.1
-    }));
-  }
-
-  calculateInsurancePayoutsOverTime(insurance, points) {
-    const payouts = new Array(points).fill(0);
-    const payoutStartYear = insurance.payout_start ? new Date(insurance.payout_start).getFullYear() : null;
-    const currentYear     = new Date().getFullYear();
-    const startOffset     = payoutStartYear != null ? (payoutStartYear - currentYear) : Infinity;
-    const duration        = parseInt(insurance.payout_duration || 0, 10);
-    const amount          = parseFloat(insurance.payout_amount || 0);
-
-    for (let i = 0; i < points; i++) {
-      if (i >= startOffset && i < startOffset + duration) payouts[i] = amount;
-    }
-    return payouts;
-  }
-
-  createBondDatasets(bonds, points) {
-    return bonds.map(bond => ({
-      label: `${bond.name} Coupon Payouts`,
-      data: this.calculateBondPayoutsOverTime(bond, points),
-      borderColor: this.getRandomColor(),
-      fill: false,
-      tension: 0.1
-    }));
-  }
-
-  // Map half-year coupons into the nearest year index so the series length == points
-  calculateBondPayoutsOverTime(bond, points) {
-    const out = new Array(points).fill(0);
-    const nowYear   = new Date().getFullYear();
-    const startYear = new Date(bond.start_date).getFullYear();
-    const endYear   = new Date(bond.maturity_date).getFullYear();
-    const nominal   = parseFloat(bond.norminal_amount || 0);
-    const couponPct = parseFloat(bond.coupon_amount || 0); // annual %
-
-    for (let y = startYear; y <= endYear; y++) {
-      const halfCoupon = nominal * (couponPct / 100) / 2.0;
-      const i0 = y - nowYear;     // first half ~ current index
-      const i1 = y - nowYear + 1; // second half ~ next index
-      if (i0 >= 0 && i0 < points) out[i0] += halfCoupon;
-      if (i1 >= 0 && i1 < points) out[i1] += halfCoupon;
-    }
-    return out;
-  }
-
-  fetchInsuranceData() {
-    if (!this.portfolioId) return Promise.resolve([]);
-    return fetch(`/portfolios/${this.portfolioId}/insurances.json`)
-      .then(response => response.json())
-      .catch(error => { console.error("Error fetching insurance data:", error); return []; });
-  }
-
-  fetchStructuredNotesData() {
-  if (!this.portfolioId) return Promise.resolve([]);
-  return fetch(`/portfolios/${this.portfolioId}/structured_notes.json`)
-    .then(r => r.json())
-    .catch(e => { console.error("Error fetching structured notes:", e); return []; });
-}
-
-
-  getRandomColor() {
-    return `#${Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0')}`;
   }
 
   chartOptions() {
     return {
       responsive: true,
       maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: "#fff" } },
+        tooltip: { mode: "index", intersect: false }
+      },
       scales: {
         y: {
           beginAtZero: true,
-          border: { color: "white" },
-          grid:   { color: "gray"  },
-          ticks:  { color: "white" }
+          min: 0,                        // never below 0
+          ticks: { color: "#fff" },
+          grid:  { color: "rgba(255,255,255,0.1)" }
         },
         x: {
-          border: { color: "white" },
-          grid:   { color: "gray"  },
-          ticks:  { color: "white" }
+          ticks: { color: "#fff" },
+          grid:  { color: "rgba(255,255,255,0.1)" }
         }
       }
     };
+  }
+
+  // ===== Labels (Age-based) =====
+  generateLabels(len) {
+    const startAge = Number.isFinite(this.userAge) ? this.userAge : 0;
+    return Array.from({ length: len }, (_, i) => `Age ${startAge + i}`);
+  }
+
+  // ===== Core calculation (adds insurance + structured notes + bonds) =====
+  calculateChartData() {
+    const years         = parseInt(this.number_of_yearsInputTarget.value || "0", 10);
+    const income        = parseFloat(this.incomeInputTarget.value || "0");
+    const baseExpenses  = parseFloat(this.expensesInputTarget.value || "0");
+    const savings       = parseFloat(this.savingsInputTarget.value || "0");
+    const inflationRate = Math.max(0, parseFloat(this.inflationInputTarget.value || "0")) / 100;
+
+    const points = years + 1; // index 0..years
+
+    // Per-year additive flows from investments
+    const insurancePerYear = this.sumSeries([
+      this.calculateInsurancePayoutsSeries(points)   // array length=points
+    ], points);
+
+    const structuredPerYear = this.sumSeries([
+      this.calculateStructuredNotesSeries(points)    // array length=points
+    ], points);
+
+    const bondPerYear = this.sumSeries([
+      this.calculateBondSeries(points)               // array length=points
+    ], points);
+
+    let currentSavings = savings;
+    const data = [];
+    for (let year = 0; year <= years; year++) {
+      if (year === 0) {
+        data.push(currentSavings); // initial point at current age
+        continue;
+      }
+      const inflatedExpenses = baseExpenses * Math.pow(1 + inflationRate, year - 1);
+      const extra = (insurancePerYear[year] || 0) + (structuredPerYear[year] || 0) + (bondPerYear[year] || 0);
+      const netIncome = income - inflatedExpenses + extra;
+      currentSavings = Math.max(0, currentSavings + netIncome); // clamp at 0 for display safety
+      data.push(currentSavings);
+    }
+    return data;
+  }
+
+  sumSeries(seriesList, points) {
+    const out = new Array(points).fill(0);
+    for (const s of seriesList) {
+      for (let i = 0; i < points; i++) out[i] += (s[i] || 0);
+    }
+    return out;
+  }
+
+  // ===== Insurance (per item AND aggregate) =====
+  createInsuranceDatasets(points) {
+    return (this.insuranceData || []).map((ins, idx) => ({
+      label: ins.name || `Insurance #${idx + 1}`,
+      data: this.insuranceToSeries(ins, points),
+      borderColor: this.palette(idx),
+      tension: 0.1,
+      fill: false
+    }));
+  }
+
+  calculateInsurancePayoutsSeries(points) {
+    // Sum of all insurances
+    const out = new Array(points).fill(0);
+    (this.insuranceData || []).forEach((ins) => {
+      const s = this.insuranceToSeries(ins, points);
+      for (let i = 0; i < points; i++) out[i] += (s[i] || 0);
+    });
+    return out;
+  }
+
+  insuranceToSeries(ins, points) {
+    // Yearly series, payouts start at Year 1
+    const years = Math.max(0, parseInt(ins.payout_duration || 0, 10));
+    const amt   = parseFloat(ins.payout_amount || 0);
+    const mode  = (ins.payout_mode || "").toLowerCase();
+    const perYear = mode === "monthly" ? amt * 12 : amt;
+
+    const s = new Array(points).fill(0);
+    const last = Math.min(points - 1, years);
+    for (let y = 1; y <= last; y++) s[y] = perYear;
+
+    // Optional: shift based on payout_start year (relative to current calendar year)
+    if (ins.payout_start) {
+      const currentYear = new Date().getFullYear();
+      const startOffset = new Date(ins.payout_start).getFullYear() - currentYear;
+      const shifted = new Array(points).fill(0);
+      for (let y = 0; y < points; y++) {
+        const ny = y + startOffset;
+        if (ny >= 0 && ny < points) shifted[ny] += s[y];
+      }
+      return shifted;
+    }
+    return s;
+  }
+
+  // ===== Structured Notes (per item AND aggregate) =====
+  createStructuredNoteDatasets(points) {
+    return (this.structuredNotes || []).map((sn, idx) => ({
+      label: sn.name ? `${sn.name} (SN)` : `Structured Note #${idx + 1}`,
+      data: this.structuredNoteToSeries(sn, points),
+      borderColor: this.palette(idx + 10),
+      tension: 0.1,
+      fill: false
+    }));
+  }
+
+  calculateStructuredNotesSeries(points) {
+    const out = new Array(points).fill(0);
+    (this.structuredNotes || []).forEach((sn) => {
+      const s = this.structuredNoteToSeries(sn, points);
+      for (let i = 0; i < points; i++) out[i] += (s[i] || 0);
+    });
+    return out;
+  }
+
+  structuredNoteToSeries(sn, points) {
+    // Only capital + annual payout% are saved.
+    // Monthly payout = capital * (pct/100) / 12
+    // Yearly aggregate = monthly * 12 = capital * (pct/100)
+    // Start from Year 1 (Month 1 in monthly model).
+    const capital = parseFloat(sn.capital || 0);
+    const pct     = parseFloat(sn.payout_percentage || 0) / 100;
+    const yearly  = capital * pct;
+
+    // If a tenor (months) exists, cap the years; else assume perpetual (bounded by points-1)
+    const months = parseInt(sn.tenor || 0, 10);
+    const years  = months > 0 ? Math.ceil(months / 12) : (points - 1);
+
+    const s = new Array(points).fill(0);
+    const last = Math.min(points - 1, years);
+    for (let y = 1; y <= last; y++) s[y] = yearly;
+    return s;
+  }
+
+  // ===== Bonds (per item AND aggregate) =====
+  createBondDatasets(points) {
+    return (this.bondData || []).map((bond, idx) => ({
+      label: `${bond.name || "Bond"} Coupons`,
+      data: this.bondToSeries(bond, points),
+      borderColor: this.palette(idx + 20),
+      tension: 0.1,
+      fill: false
+    }));
+  }
+
+  calculateBondSeries(points) {
+    const out = new Array(points).fill(0);
+    (this.bondData || []).forEach((bond) => {
+      const s = this.bondToSeries(bond, points);
+      for (let i = 0; i < points; i++) out[i] += (s[i] || 0);
+    });
+    return out;
+  }
+
+  bondToSeries(bond, points) {
+    // Map two half-year coupons into adjacent years
+    const s = new Array(points).fill(0);
+    if (!bond.start_date || !bond.maturity_date) return s;
+
+    const nowYear   = new Date().getFullYear();
+    const startYear = new Date(bond.start_date).getFullYear();
+    const endYear   = new Date(bond.maturity_date).getFullYear();
+    const nominal   = parseFloat(bond.norminal_amount || bond.nominal_amount || 0);
+    const couponPct = parseFloat(bond.coupon_amount || 0); // annual %
+
+    for (let y = startYear; y <= endYear; y++) {
+      const half = nominal * (couponPct / 100) / 2.0;
+      const i0 = y - nowYear;     // first half ~ current index
+      const i1 = y - nowYear + 1; // second half ~ next index
+      if (i0 >= 0 && i0 < points) s[i0] += half;
+      if (i1 >= 0 && i1 < points) s[i1] += half;
+    }
+    return s;
+  }
+
+  // ===== Helpers =====
+  palette(i) {
+    const p = ["#60a5fa","#34d399","#f472b6","#fbbf24","#a78bfa","#4ade80","#f87171","#22d3ee","#c084fc","#f59e0b"];
+    return p[i % p.length];
   }
 }

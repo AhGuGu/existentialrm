@@ -1,7 +1,48 @@
-<div class="mx-auto md:w-2/3 w-full">
-  <h1 class="font-bold text-4xl">New insurance</h1>
+<!-- app/views/insurances/new.html.erb -->
+<div class="min-h-screen flex flex-col">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex-1">
 
-  <%= render "form", insurance: @insurance %>
+    <div class="grid gap-4 lg:grid-cols-12 auto-rows-min">
+      <!-- LEFT: info / helper panel -->
+      <div class="lg:col-span-3 min-w-0 flex flex-col gap-4">
+        <div class="bg-white/5 rounded-xl p-4 space-y-3">
+          <h2 class="text-lg font-semibold">New Insurance</h2>
+          <p class="text-sm text-gray-300">
+            Create a policy for your portfolio. Charts on the Insurances index
+            and Portfolio page will include its payouts automatically.
+          </p>
 
-  <%= link_to "Back to insurances", portfolio_insurances_path, class: "ml-2 rounded-lg py-3 px-5 bg-gray-100 inline-block font-medium" %>
+          <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+            <h3 class="text-sm font-semibold mb-2 text-gray-200">Quick Tips</h3>
+            <ul class="list-disc list-inside text-sm text-gray-300 space-y-1">
+              <li><strong>Payout Mode</strong>: “Monthly” is aggregated to annual in charts.</li>
+              <li><strong>Duration</strong>: number of years; payouts render from Year 1.</li>
+              <li>Optional <strong>Payout Start</strong> can shift portfolio cashflow timing.</li>
+            </ul>
+          </div>
+
+          <div class="mt-2">
+            <%= link_to "Back to Insurances",
+                        portfolio_insurances_path(@portfolio),
+                        class: "block text-center rounded-md bg-gray-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-600" %>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: sticky create form -->
+      <div class="lg:col-span-9 space-y-3 bg-white/5 rounded-xl p-4 lg:sticky lg:top-4 self-start max-h-[calc(100vh-2rem)] overflow-y-auto">
+        <h1 class="text-2xl font-semibold mb-3">Create Insurance</h1>
+
+        <%= render "form", insurance: @insurance %>
+
+        <div class="mt-4">
+          <%= link_to "Back",
+                      portfolio_insurances_path(@portfolio),
+                      class: "inline-flex justify-center rounded-md bg-gray-700 px-3 py-2 text-sm font-semibold text-white hover:bg-gray-600" %>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </div>
+

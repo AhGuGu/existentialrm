@@ -1,12 +1,100 @@
-<div class="w-full">
+<!-- app/views/insurances/index.html.erb -->
+<div class="min-h-screen flex flex-col">
+  <div class="mx-auto w-full max-w-12xl px-4 sm:px-6 lg:px-8 py-3 flex-1">
 
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Insurances</h1>
-    <%= link_to "New insurance", new_portfolio_insurance_path, class: "rounded-lg py-3 px-5 bg-blue-600 text-white block font-medium" %>
-  </div>
+    <div class="grid gap-4 lg:grid-cols-12 auto-rows-min"
+     data-controller="insurances-index">
+  <!-- JSON island (safe) -->
+  <script type="application/json" data-insurances-index-target="payload">
+    <%= raw @insurances.to_json(only: [:id, :name, :payout_amount, :payout_duration, :payout_mode]) %>
+  </script>
 
-  <div id="insurances" class="min-w-full">
-  <div class="p-4 w-full grid grid-cols-3 gap-4">
-    <%= render @insurances %>
+      <!-- LEFT: actions (sticky on lg+, scroll if long) -->
+      <div class="lg:col-span-3 space-y-3 lg:sticky lg:top-4 self-start
+                  max-h-[calc(100vh-2rem)] overflow-y-auto bg-white/5 rounded-xl p-4">
+        <h1 class="text-xl mb-2">Insurances</h1>
+
+        <%= link_to "New Insurance",
+                    new_portfolio_insurance_path(@portfolio),
+                    class: "w-full flex justify-center rounded-md bg-indigo-600
+                            px-3 py-2 text-sm font-semibold text-white shadow-sm
+                            hover:bg-indigo-500 focus-visible:outline
+                            focus-visible:outline-2 focus-visible:outline-offset-2
+                            focus-visible:outline-indigo-600" %>
+
+        <div class="pt-2 space-y-2">
+          <%= link_to "Back to Portfolio",
+                      portfolios_path(@portfolio),
+                      class: "block text-center rounded-md bg-gray-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-600" %>
+        </div>
+      </div>
+
+      <!-- RIGHT: chart + list -->
+        <div class="lg:col-span-9 min-w-0 flex flex-col gap-4">
+    <div class="relative w-full h-[320px] sm:h-[420px] lg:h-[520px] xl:h-[620px] bg-white/5 rounded-xl p-6">
+      <canvas data-insurances-index-target="chart" class="absolute inset-0 w-full h-full"></canvas>
+    </div>
+
+   
+
+        <!-- Cards list -->
+        <div class="bg-white/5 rounded-xl p-3">
+          <h2 class="text-lg font-semibold mb-3">Your Insurance Policies</h2>
+
+          <% if @insurances.any? %>
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <% @insurances.each do |insurance| %>
+                <div class="rounded-xl bg-white/5 border border-white/10 p-4">
+                  <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-semibold">
+                      <%= insurance.name.presence || "Insurance ##{insurance.id}" %>
+                    </h3>
+                    <span class="text-xs text-gray-500">
+                      <%= l(insurance.created_at, format: :short) %>
+                    </span>
+                  </div>
+
+                  <dl class="text-sm grid grid-cols-2 gap-x-4 gap-y-1 mb-3">
+                    <dt class="text-gray-500">Payout Mode</dt>
+                    <dd><%= insurance.payout_mode.presence || "-" %></dd>
+
+                    <dt class="text-gray-500">Payout Amount</dt>
+                    <dd>$<%= number_with_precision(insurance.payout_amount, precision: 2) %></dd>
+
+                    <dt class="text-gray-500">Duration (years)</dt>
+                    <dd><%= insurance.payout_duration %></dd>
+
+                    <%# Optional: start date if you have it %>
+                    <% if insurance.respond_to?(:payout_start) %>
+                      <dt class="text-gray-500">Payout Start</dt>
+                      <dd><%= insurance.payout_start&.to_date || "-" %></dd>
+                    <% end %>
+                  </dl>
+
+                  <div class="flex gap-2">
+                    <%= link_to "View",
+                                portfolio_insurance_path(@portfolio, insurance),
+                                class: "px-3 py-1.5 rounded-md bg-blue-600 text-white text-sm" %>
+
+                    <%= link_to "Edit",
+                                edit_portfolio_insurance_path(@portfolio, insurance),
+                                class: "px-3 py-1.5 rounded-md bg-amber-600 text-white text-sm" %>
+
+                    <%= button_to "Delete",
+                                  portfolio_insurance_path(@portfolio, insurance),
+                                  method: :delete,
+                                  data: { confirm: "Delete this insurance?" },
+                                  class: "px-3 py-1.5 rounded-md bg-rose-600 text-white text-sm" %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-sm text-gray-500">No insurance policies yet. Use the button on the left to create one.</p>
+          <% end %>
+        </div>
+      </div>
+
+    </div>
   </div>
 </div>
